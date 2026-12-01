@@ -6,6 +6,7 @@
 //   node envy.mjs new-task <name> --family build|diagnose|arbitrate --mode workspace|paste
 //   node envy.mjs start <task> --seat <seat-id> [--kit <name>] [--timeout <seconds>]
 //   node envy.mjs collect <task>/<run> [--answer <file>] [--intervention "..."] [--seconds N] [--tokens N]
+//   node envy.mjs abandon <task>/<run> --reason "..."
 //   node envy.mjs grade <task> [--run <task>/<run> ...] [--grader <seat-id>] [--timeout <seconds>]
 //   node envy.mjs reveal <grade-id>
 //   node envy.mjs verify-grade <grade-id>
@@ -16,7 +17,7 @@ import { join } from 'node:path';
 import { init, requireLab } from './lib/home.mjs';
 import { loadSeats, getSeat } from './lib/seats.mjs';
 import { scaffoldTask, findTask } from './lib/tasks.mjs';
-import { startRun, collectRun, runDir } from './lib/runs.mjs';
+import { startRun, collectRun, runDir, abandonRun } from './lib/runs.mjs';
 import { resolveKit } from './lib/kits.mjs';
 import { gradeTask, reveal, verifyGrade } from './lib/grade.mjs';
 import { status } from './lib/status.mjs';
@@ -79,13 +80,19 @@ const COMMANDS = {
     const run = collectRun(p, dir, { answerFrom: opts.answer, interventions, seconds: opts.seconds, tokens: opts.tokens });
     console.log(`Collected ${pos[0]}${run.check ? `: check ${run.check}` : ''}, ${run.seconds}s, ${run.interventions.length} intervention(s).`);
   },
+  abandon({ pos, opts }) {
+    const p = requireLab();
+    if (!pos[0]) throw new Error('Name the run: abandon <task>/<run> --reason "..."');
+    abandonRun(runDir(p.runs, pos[0]), opts.reason);
+    console.log(`Abandoned ${pos[0]}: ${opts.reason}`);
+  },
   grade({ pos, opts }) {
     const p = requireLab();
     if (!pos[0]) throw new Error('Name the task: grade <task>');
     const refs = opts.run === undefined ? undefined : [].concat(opts.run).map(String);
     console.log(`Grading ${pos[0]} blind...`);
     const { dir, grade } = gradeTask(p, loadSeats(p.seats), pos[0], { refs, grader: opts.grader, timeoutSec: seconds(opts) });
-    console.log(`Grade ${grade.id}: ${grade.runs} run(s) graded by ${grade.grader}${grade.error ? `, FAILED: ${grade.error}` : ''}.`);
+    console.log(`Grade ${grade.id} (${grade.mode}, kit ${grade.kit}): ${grade.runs} run(s) graded by ${grade.grader}${grade.error ? `, FAILED: ${grade.error}` : ''}.`);
     console.log(`Scores: ${join(dir, 'scores.md')}. When you have read them blind: node envy.mjs reveal ${grade.id}`);
   },
   reveal({ pos }) {

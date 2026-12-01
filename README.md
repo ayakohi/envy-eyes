@@ -11,11 +11,11 @@ Node 22 or newer. Nothing to install. Built and tested on Windows.
 ## Quick start
 
 ```
-node envy.mjs init                                         # makes ~/.envy-eyes with seats and two example tasks
+node envy.mjs init                                         # makes ~/.envy-eyes with seats, kits and two example tasks
 node envy.mjs seats                                        # who can sit the test
 node envy.mjs start diagnose-stale-total --seat grok-cli-sub
 node envy.mjs start diagnose-stale-total --seat gemini-cli-sub
-node envy.mjs grade diagnose-stale-total                   # blind: runs become A, B, C
+node envy.mjs grade diagnose-stale-total                   # blind: sort, read each run alone, compare
 node envy.mjs reveal <grade-id>                            # letters back to seats
 node envy.mjs verify-grade <grade-id>                      # was the grade sound?
 node envy.mjs finding --title "..." --seen <grade-id> --difference "..."
@@ -29,7 +29,9 @@ node envy.mjs status
 | **Seat** | One model, in one harness, in one role (main agent or sub-agent). `headless` seats run by command; `manual` seats get a hand-over for you to paste. Each seat records its setup, because instructions and tools change results. |
 | **Task** | A lab-made problem in one of two modes. `paste`: the files are inlined and the answer is text, so even tool-less CLIs can sit it. `workspace`: the seat edits a starter folder and `check.mjs` judges it. Families: `build`, `diagnose`, `arbitrate`. |
 | **Run** | One seat on one task. Keeps the brief, the answer or diff, the check result, the seat's own work log, time, tokens and any help you gave. |
-| **Grade** | Runs shuffled into letters, names stripped, sent with the answer key to a grader from a company that made none of the runs. Scores 0–4 for accuracy, coverage, evidence, verification, tool reach and efficiency, plus what each run left out. |
+| **Kit** | The working method every seat in a batch carries: `lazy-librarian` (default) or `bare`. Its text sits on top of the brief. Grading refuses a batch with mixed kits, so setups stay equal. |
+| **Grade** | Outside-in, in three passes. **Sort**: the lab orders runs by hard outcome (check, then time). **Read**: a grader from a company with no run in the batch reads each run alone against the answer key, scores it 0–4 (accuracy, coverage, evidence, verification, tool reach, efficiency) and infers what it noticed and missed. **Compare**: the grader gets only the reports and ranks the runs. |
+| **Mode** | What a grade compares, from who competes: `senior-junior` (eg. Opus vs Sonnet, Neon vs Hydrogen), `cross-company` (eg. Opus vs Sol vs Neon), `mixed`, `repeat`. |
 | **Finding** | One observed difference, with its evidence and a status: Observed, Repeated, Validated, Rejected or Unresolved. |
 
 ## Seats
@@ -40,7 +42,8 @@ node envy.mjs status
 
 - Tasks hold nothing private. Briefs go to other companies' models.
 - The lab never gives a seat access to anything outside its brief or its workspace.
-- Every seat gets the identical brief and the identical work-log request.
+- Every seat in a batch gets the identical brief and the identical kit.
+- Graders judge what a seat produced, never its own account of how it worked.
 - Raw evidence is kept untouched; analysis lives in grades and findings.
 - A run that talks to its grader is flagged for a person to read.
 
