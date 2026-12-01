@@ -6,11 +6,22 @@
 //   node envy.mjs new-task <name> --family build|diagnose|arbitrate --mode workspace|paste
 //   node envy.mjs start <task> --seat <seat-id> [--timeout <seconds>]
 //   node envy.mjs collect <task>/<run> [--answer <file>] [--intervention "..."] [--seconds N] [--tokens N]
+//   node envy.mjs grade <task> [--run <task>/<run> ...] [--grader <seat-id>] [--timeout <seconds>]
+//   node envy.mjs reveal <grade-id>
+//   node envy.mjs verify-grade <grade-id>
 
+import { join } from 'node:path';
 import { init, requireLab } from './lib/home.mjs';
 import { loadSeats, getSeat } from './lib/seats.mjs';
 import { scaffoldTask, findTask } from './lib/tasks.mjs';
 import { startRun, collectRun, runDir } from './lib/runs.mjs';
+import { gradeTask, reveal, verifyGrade } from './lib/grade.mjs';
+
+function seconds(opts) {
+  const s = opts.timeout ? Number(opts.timeout) : 600;
+  if (!Number.isFinite(s) || s <= 0) throw new Error('--timeout must be a number of seconds');
+  return s;
+}
 
 function args(argv) {
   const pos = [], opts = {};
@@ -46,8 +57,7 @@ const COMMANDS = {
     const p = requireLab();
     const seat = getSeat(loadSeats(p.seats), opts.seat);
     const task = findTask(p.tasks, pos[0]);
-    const timeoutSec = opts.timeout ? Number(opts.timeout) : 600;
-    if (!Number.isFinite(timeoutSec) || timeoutSec <= 0) throw new Error('--timeout must be a number of seconds');
+    const timeoutSec = seconds(opts);
     if (seat.kind === 'headless') console.log(`Running ${seat.id} on ${task.name} (up to ${timeoutSec}s)...`);
     const { dir, run, handOver } = startRun(p, task, seat, { timeoutSec });
     console.log(`Run folder: ${dir}`);
@@ -61,6 +71,25 @@ const COMMANDS = {
     const interventions = opts.intervention === undefined ? [] : [].concat(opts.intervention).map(String);
     const run = collectRun(p, dir, { answerFrom: opts.answer, interventions, seconds: opts.seconds, tokens: opts.tokens });
     console.log(`Collected ${pos[0]}${run.check ? `: check ${run.check}` : ''}, ${run.seconds}s, ${run.interventions.length} intervention(s).`);
+  },
+  grade({ pos, opts }) {
+    const p = requireLab();
+    if (!pos[0]) throw new Error('Name the task: grade <task>');
+    const refs = opts.run === undefined ? undefined : [].concat(opts.run).map(String);
+    console.log(`Grading ${pos[0]} blind...`);
+    const { dir, grade } = gradeTask(p, loadSeats(p.seats), pos[0], { refs, grader: opts.grader, timeoutSec: seconds(opts) });
+    console.log(`Grade ${grade.id}: ${grade.runs} run(s) graded by ${grade.grader}${grade.error ? `, FAILED: ${grade.error}` : ''}.`);
+    console.log(`Scores: ${join(dir, 'scores.md')}. When you have read them blind: node envy.mjs reveal ${grade.id}`);
+  },
+  reveal({ pos }) {
+    console.log(reveal(requireLab(), pos[0]));
+  },
+  'verify-grade'({ pos }) {
+    const p = requireLab();
+    const problems = verifyGrade(p, loadSeats(p.seats), pos[0]);
+    if (!problems.length) { console.log(`Grade ${pos[0]} is sound.`); return; }
+    console.log(problems.map((x) => `- ${x}`).join('\n'));
+    process.exitCode = 1;
   },
 };
 

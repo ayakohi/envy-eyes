@@ -31,7 +31,7 @@ Lab data (`~/.envy-eyes/`, override with `ENVY_HOME`): `seats.json`, `tasks/`, `
 - [x] 1. Skeleton + contracts: lab home, default `seats.json` via `init`, `seats`, task loader with validation, `new-task` scaffold · files: envy.mjs, lib/home.mjs, lib/seats.mjs, lib/tasks.mjs, test/fixtures/**, test/seats-tasks.test.mjs · CHECK: `node --test test/seats-tasks.test.mjs` (bad manifests rejected, scaffold loads)
 - [x] 2. `start`: run folder, brief from task + neutral run rules (files inlined for paste; workspace copied from starter with a git baseline); headless seats run with stdin brief + timeout, saving answer + seconds; manual seats get printed hand-over steps · files: lib/runs.mjs, lib/brief.mjs, test/start.test.mjs (fake `node` echo seat) · CHECK: `node --test test/start.test.mjs` (brief never contains key.md; workspace has baseline commit)
 - [x] 3. `collect`: diff against the baseline, run the task check in the workspace, import answer/worklog files, record end time + interventions · files: lib/runs.mjs, test/collect.test.mjs · CHECK: `node --test test/collect.test.mjs` (changed file shows in diff.patch; failing/passing check recorded)
-- [ ] 4. `grade` + `reveal`: blind pack per the contract, redaction of seat ids/models/family names, grader choice rule, grader prompt, call via stdin, `reveal` · files: lib/grade.mjs, lib/redact.mjs, test/grade.test.mjs (fake grader seat) · CHECK: `node --test test/grade.test.mjs` (no names in pack.md, map.json not in grader stdin, every run lettered once, ineligible grader refused, reveal maps correctly)
+- [x] 4. `grade` + `reveal`: blind pack per the contract, redaction of seat ids/models/family names, grader choice rule, grader prompt, call via stdin, `reveal` · files: lib/grade.mjs, lib/redact.mjs, test/grade.test.mjs (fake grader seat) · CHECK: `node --test test/grade.test.mjs` (no names in pack.md, map.json not in grader stdin, every run lettered once, ineligible grader refused, reveal maps correctly)
 - [ ] 5. Example tasks + `init` copies them: one `diagnose` paste task with a key, one `build` workspace task whose check fails on the starter and passes on the solution · files: examples/tasks/**, lib/home.mjs · CHECK: `node --test test/examples.test.mjs`
 - [ ] 6. `status` + `finding` (append to findings.md with status + destination: undecided), SKILL.md, README (byline ayakohi and Cygnus) · files: lib/findings.mjs, SKILL.md, README.md, test/status.test.mjs · CHECK: `node --test` all green (status lists the temp home's runs and grades by name)
 - [ ] 7. Pilot: Grok + Gemini Lite headless and one Claude sub-agent (manual) on the paste task, blind grade by Codex, reveal, first findings entry · CHECK: `node envy.mjs verify-grade <id>` (every run lettered, no names in pack, scores present per letter, reveal matches map)
@@ -42,6 +42,7 @@ Lab data (`~/.envy-eyes/`, override with `ENVY_HOME`): `seats.json`, `tasks/`, `
 - [ASK] Skill on claude.ai — default: Claude Code only, like x-ray-gun (it needs local CLIs).
 
 ## DECISIONS
+- Prompt injection from run text: isolation + detection flag, not base64 encoding (encoding would hurt cheap graders; Codex agreed it is proportionate for an advisory, human-read score).
 - Separate from lazy-librarian; results first, destination later (Aya: "whatever the result is gets to be a result. Then we decide").
 - Codex, Gemini and Grok here are interns/sub-agents with no house tools; main agents on other platforms are tested by Aya directly.
 - Node built-ins only, `node --test`, no dependencies — same as x-ray-gun.
@@ -50,8 +51,9 @@ Lab data (`~/.envy-eyes/`, override with `ENVY_HOME`): `seats.json`, `tasks/`, `
 ## LATER
 
 ## NOTED
+- step 4 · lib/grade.mjs · Codex: ADDRESSES_GRADER can flag a run that merely mentions grading; it only adds a manual read.
 - step 2 · lib/runs.mjs · Codex: {brief} limited by quoted Windows command-line length; {brief-file} added for long briefs.
 - plan · Codex plan review folded in: task manifest, per-run starter + git baseline, evidence-pack format, family-absent grader rule, stronger checks for steps 6–7.
 
 ## WHERE IT STANDS
-Steps 1–3 done: lab, seats, tasks, `start`, `collect`. Next: step 4, blind `grade` + `reveal`.
+Steps 1–4 done: lab, seats, tasks, `start`, `collect`, blind `grade`, `reveal`, `verify-grade`. Next: step 5, example tasks.
