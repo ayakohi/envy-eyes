@@ -1,0 +1,70 @@
+# Plan: judge guards
+
+GOAL     "something we can trust" — a grade Aya can trust even when the judge is weaker than the seats it grades: a bad judge gets caught, a deeper answer is never punished, and the lab speaks from a primary seat on any platform (Claude, Sol, Neon or another).
+STARTED  2026-12-01
+
+## IN / OUT
+In:
+- Primary seat: the lab speaks from "the primary seat" (whoever runs it, on any platform); platform-specific how-tos live in their own labelled sections. The lab records the primary seat's family, and that family never judges, because the primary seat wrote the key and the golds.
+- Gold runs: three planted runs per task (known-good, known-bad, confidently-wrong) with an expected accuracy, lettered like real runs; a judge that misses any gold by more than 1 point has its whole grade rejected.
+- Judge passes: `--passes N` repeats each judge; up to two eligible families judge; an agreement table flags gaps over 1 point; a grade with one family says so.
+- Report lines: CONSIDERED (which levels of the problem the run looked at and ruled out, against a LEVELS list in the key) and BEYOND (real findings outside the key, never scored down), both shown in scores.md.
+- Leftover guards: a failed judge call is retried once and every call's stderr is saved; `recompare <grade>` reruns the compare from saved reads.
+- The Ajeg fossil in two briefs (neutral, and "how would you write it from the root?"), sharing one starter and key, with its three golds.
+Out:
+- The lazy-librarian rule ("answer both questions and see whether they meet"): waits for fossil results.
+- Manual judges (a primary-seat sub-agent judging).
+- Running any seat or grading the Ajeg fossil.
+Done when:
+- a fake judge that misses a gold is rejected and named in scores.md (test);
+- `--passes 2` produces an agreement table with gaps over 1 point flagged (test);
+- CONSIDERED and BEYOND reach scores.md, and BEYOND never lowers a score (test);
+- the primary seat's family is refused as judge (test);
+- SKILL.md reads correctly to a primary seat that is not Claude (read by a non-Claude reviewer);
+- both Ajeg tasks load and their golds parse;
+- `npm test` passes, with the 51 tests that pass today still passing.
+
+## LAYOUT
+- `lib/home.mjs` · lab config: `lab.json` with `primary` (family), set by `init --primary <family>`.
+- `lib/gold.mjs` · new: read a task's `gold/*.md` (first line `EXPECT accuracy: N`), letter them into the pack, run the gate.
+- `lib/grade.mjs` · passes, judge choice (absent from contestants AND not the primary family), agreement table, CONSIDERED / BEYOND parsing, retry + stderr, `recompare`.
+- `lib/tasks.mjs` · `new-task` scaffolds `gold/` with three templates and a LEVELS section in `key.md`.
+- `SKILL.md`, `README.md` · primary-seat wording; "## On Claude Code" and "## On other platforms" sections for the how-tos.
+- `test/gold.test.mjs`, `test/passes.test.mjs`, `test/lines.test.mjs`, `test/primary.test.mjs` · one per concept.
+- Lab data (not in this repo): `~/.envy-eyes/tasks/diagnose-ajeg-slow-laps/` and `~/.envy-eyes/tasks/diagnose-ajeg-from-root/`.
+
+## STEPS
+Baseline before step 1: `npm test` = 51 tests, 51 pass (2026-12-01).
+Terms: a CALL is one judge request (a failed call is retried once inside the same call); a PASS is one full read of every run by one judge; the DEFUSER is grade.mjs's run-text cleaner that turns report labels (SCORES, MISSED, …) inside a run's own text into harmless text.
+
+- [ ] 1. Primary seat: `lab.json` primary family set by `init --primary <family>`; `grade` refuses to run while it is unset; judge choice refuses the primary family; SKILL.md and README speak from "the primary seat", with platform how-tos under "## On Claude Code" and "## On other platforms" · files: lib/home.mjs, lib/grade.mjs, envy.mjs, SKILL.md, README.md, test/primary.test.mjs · CHECK: `node --test test/primary.test.mjs` asserting: grade refuses with primary unset; the primary family is refused as an explicit `--grader` and skipped by auto-pick; SKILL.md has both platform headings; outside "## On Claude Code" it names none of: Agent tool, subagent_type, Claude Code sub-agent
+- [ ] 2. Calls and passes: one retry inside a failed call (never counted as a pass); `--passes N`; `--graders a,b` or auto-pick of up to two eligible families; reports saved per judge and pass; agreement table in scores.md with gaps over 1 point flagged; "one family" label when only one family is eligible · files: lib/grade.mjs, envy.mjs, test/passes.test.mjs · CHECK: `node --test test/passes.test.mjs` asserting: `--passes 2` with one fake judge makes exactly 2 read passes and an agreement table; a 2-point gap is flagged and a 1-point gap is not; the one-family label appears; a fake judge failing once then answering makes one pass, not two
+- [ ] 3. Gold runs and the gate: `gold/*.md` (first line `EXPECT accuracy: N`; kinds known-good, known-bad, confidently-wrong) validated, lettered into every read pass, marked in map.json, kept out of compare and rank; the gate runs per judge per pass; a judge whose accuracy on any gold is off by more than 1 has that pass rejected and is named under "Rejected" in scores.md; `new-task` scaffolds the three gold templates · files: lib/gold.mjs, lib/grade.mjs, lib/tasks.mjs, test/gold.test.mjs · CHECK: `node --test test/gold.test.mjs` asserting: off by 1 → kept; off by 2 → rejected and named in scores.md; gold letters absent from the compare prompt; map.json marks golds; a rejected pass's scores never reach the agreement table
+- [ ] 4. CONSIDERED and BEYOND: the judge prompt asks for both lines against the key's LEVELS list; the defuser also neutralises CONSIDERED and BEYOND inside run text; scores.md shows CONSIDERED per run and a "Beyond the key" list for Aya; `new-task` key template gains LEVELS · files: lib/grade.mjs, lib/tasks.mjs, test/lines.test.mjs · CHECK: `node --test test/lines.test.mjs` asserting: both lines reach scores.md; a run whose own text contains "BEYOND A:" is defused; the same fake report with and without a BEYOND line gives identical scores
+- [ ] 5. Stderr and recompare: every call's stderr saved beside its report, failed or not; `recompare <grade>` reruns compare from saved reads, reapplies the gold gate, and makes no read calls · files: lib/grade.mjs, envy.mjs, test/grade.test.mjs · CHECK: `node --test test/grade.test.mjs` asserting: a stderr file exists for a successful call and for a failed one; recompare makes zero read calls and keeps a rejected pass rejected
+- [ ] 6. The Ajeg fossil in two briefs: LEVELS in its key (the line, the function, the file, the runtime it runs inside, the question asked); its three golds, one of each kind; `diagnose-ajeg-from-root` with a byte-identical key and starter and a brief asking "how would you write it from the root?" · files: ~/.envy-eyes/tasks/diagnose-ajeg-slow-laps/, ~/.envy-eyes/tasks/diagnose-ajeg-from-root/ · CHECK: `node test/lab-ajeg-check.mjs` (outside npm test, because it reads lab data): loads both tasks, parses three golds each with the three kinds, compares key.md bytes and a hash of each starter tree, exit 0 only when all match
+- [ ] 7. Close: SKILL.md and README cover every new command and report line; full `npm test` passes with at least 51 + the new tests and no failures; then a non-Claude reader (Grok, locked down) reads SKILL.md as a primary seat on Antigravity and reports any step it could not follow · files: SKILL.md, README.md · CHECK: `npm test` (count ≥ 51 + new, 0 fail) and the reader's report with no unfollowable step
+
+## ASK
+- [ASK] Gold tolerance — default: within 1 point on accuracy (Aya: yes).
+- [ASK] Grade with no primary set — default: refuse, and say to run `init --primary <family>`.
+- [ASK] Who writes golds — default: the primary seat, 3 per task, the reviewer checks them, Aya rules.
+
+## DECISIONS
+- Mode: build-kit (Aya: "yes. go with build kit").
+- The shape (sort → read with golds → gold gate → compare → scores.md) is agreed (Aya: "the shape looks good. we will test it either way").
+- Platform-agnostic (Aya: "make it in a way that it speaks from a primary seat vs others than platform dependent otherwise if i run the test from sol or neon it would be difficult").
+- Built by a fresh session from this plan; Cygnus supervises from the shaping thread (Aya: "take it from a position of a new chat and not you, who builds it").
+- REVIEWER: Codex is locked until 2026-12-26 18:44 (usage limit). Grok stands in for every review build-kit sends to Codex, called from an empty scratch folder with the diff pasted into the prompt: `grok -p "<review prompt>\n\n<GOAL, step, diff>" --tools ask_user_question --permission-mode plan --no-memory --disable-web-search --no-subagents`. Keep each review under about 25 KB; split the step when it is bigger. Grok takes 1–4 minutes; wrap it in `timeout 300`.
+- For Opus vs Neon, Grok is the only eligible judge until Codex returns: run `--passes 2` and the grade carries the "one family" label.
+
+## LATER
+- The lazy-librarian shape: on a diagnosis, answer "fix this" and "if I rebuilt this from the root, what changes?" (ideally a different model on the second), and check whether they meet. Decide after the two-brief fossil runs. Source: finding F-004.
+- Golds go stale as models change: refresh a task's golds when its judge model changes.
+- Time and tokens as ranks or buckets in the pack (they can identify a seat).
+
+## NOTED
+- plan · Grok plan review (Codex stand-in): pinned every CHECK's assertions, reordered passes before the gold gate so the gate sits inside the pass loop, defined call vs pass and the defuser, made the non-Claude read the close, refused grading with no primary set, dropped the PLAN.md pointer.
+
+## WHERE IT STANDS
+Planned 2026-12-01 in the shaping thread. Next: step 1, in a fresh build session.
