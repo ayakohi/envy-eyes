@@ -4,7 +4,7 @@
 //   node envy.mjs init
 //   node envy.mjs seats
 //   node envy.mjs new-task <name> --family build|diagnose|arbitrate --mode workspace|paste
-//   node envy.mjs start <task> --seat <seat-id> [--timeout <seconds>]
+//   node envy.mjs start <task> --seat <seat-id> [--kit <name>] [--timeout <seconds>]
 //   node envy.mjs collect <task>/<run> [--answer <file>] [--intervention "..."] [--seconds N] [--tokens N]
 //   node envy.mjs grade <task> [--run <task>/<run> ...] [--grader <seat-id>] [--timeout <seconds>]
 //   node envy.mjs reveal <grade-id>
@@ -17,6 +17,7 @@ import { init, requireLab } from './lib/home.mjs';
 import { loadSeats, getSeat } from './lib/seats.mjs';
 import { scaffoldTask, findTask } from './lib/tasks.mjs';
 import { startRun, collectRun, runDir } from './lib/runs.mjs';
+import { resolveKit } from './lib/kits.mjs';
 import { gradeTask, reveal, verifyGrade } from './lib/grade.mjs';
 import { status } from './lib/status.mjs';
 import { addFinding } from './lib/findings.mjs';
@@ -63,7 +64,9 @@ const COMMANDS = {
     const task = findTask(p.tasks, pos[0]);
     const timeoutSec = seconds(opts);
     if (seat.kind === 'headless') console.log(`Running ${seat.id} on ${task.name} (up to ${timeoutSec}s)...`);
-    const { dir, run, handOver } = startRun(p, task, seat, { timeoutSec });
+    const kit = resolveKit(p, opts.kit);
+    const { dir, run, handOver } = startRun(p, task, seat, { timeoutSec, kit });
+    console.log(`Kit: ${kit.name}`);
     console.log(`Run folder: ${dir}`);
     if (handOver) console.log(handOver);
     else console.log(`${run.status}${run.error ? `: ${run.error}` : ''} in ${run.seconds}s${run.tokens ? `, ${run.tokens} tokens` : ''}`);

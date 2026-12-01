@@ -46,7 +46,7 @@ Goal: equal setups, outside-in grading, modes, standby for flagships she may buy
 Out: rounds/adapt-speed task (later, with the Anne tag-team comparison), manual graders, bucketing time/tokens.
 
 - [x] 8. Outside-in briefs + collect without work logs · files: lib/brief.mjs, lib/runs.mjs, tests · CHECK: `npm test` (brief holds no "Work log"; collect writes no worklog.md)
-- [ ] 9. Kits: kits.json via init, `start --kit`, kit text atop the brief, kit in run.json + hand-over, grade refuses mixed kits · files: lib/kits.mjs, lib/home.mjs, lib/runs.mjs, lib/grade.mjs, tests · CHECK: `npm test` (mixed-kit batch refused; kit text present in brief, key still absent)
+- [x] 9. Kits: kits.json via init, `start --kit`, kit text atop the brief, kit in run.json + hand-over, grade refuses mixed kits · files: lib/kits.mjs, lib/home.mjs, lib/runs.mjs, lib/grade.mjs, tests · CHECK: `npm test` (mixed-kit batch refused; kit text present in brief, key still absent)
 - [ ] 10. Sort → read → compare grading + modes label + reveal shows rank · files: lib/grade.mjs, tests (fake grader answering both prompt shapes) · CHECK: `npm test` (one read call per run, compare call holds no run text, sort order = check then seconds, mode labels right, verify still sound)
 - [ ] 11. `abandon` + status + docs (README, SKILL) · files: lib/runs.mjs, lib/status.mjs, envy.mjs, README.md, SKILL.md · CHECK: `npm test` (abandoned run skipped by grade, shown by status)
 - [ ] 12. Pilot: Opus vs Sonnet vs Haiku sub-agents on diagnose-stale-total, kit lazy-librarian, Grok grades · CHECK: `node envy.mjs verify-grade <id>` sound, mode senior-junior
@@ -79,4 +79,4 @@ Out: rounds/adapt-speed task (later, with the Anne tag-team comparison), manual 
 - plan · Codex plan review folded in: task manifest, per-run starter + git baseline, evidence-pack format, family-absent grader rule, stronger checks for steps 6–7.
 
 ## WHERE IT STANDS
-Round 1 finished (steps 1–7). Round 2: step 8 done (briefs ask for the result only; no work logs). Next: step 9, kits.
+Round 1 finished (steps 1–7). Round 2: steps 8–9 done (outside-in briefs; kits with content hash, mixed batches refused). Next: step 10, sort → read → compare.
