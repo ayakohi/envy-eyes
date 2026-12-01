@@ -11,7 +11,7 @@ test('paste brief inlines files and never holds the key', () => {
   const { dir } = startRun(lab, findTask(lab.tasks, 'p1'), seats.manual);
   const brief = readFileSync(join(dir, 'brief.md'), 'utf8');
   assert.match(brief, /### sum\.js/);
-  assert.match(brief, /## Work log/);
+  assert.match(brief, /## How to answer/);
   assert.doesNotMatch(brief, /SECRET-KEY/);
 });
 

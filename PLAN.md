@@ -45,7 +45,7 @@ Goal: equal setups, outside-in grading, modes, standby for flagships she may buy
 - **abandon**: `abandon <task>/<run> --reason "..."` closes a run that never answered; grading skips it; status shows it.
 Out: rounds/adapt-speed task (later, with the Anne tag-team comparison), manual graders, bucketing time/tokens.
 
-- [ ] 8. Outside-in briefs + collect without work logs · files: lib/brief.mjs, lib/runs.mjs, tests · CHECK: `npm test` (brief holds no "Work log"; collect writes no worklog.md)
+- [x] 8. Outside-in briefs + collect without work logs · files: lib/brief.mjs, lib/runs.mjs, tests · CHECK: `npm test` (brief holds no "Work log"; collect writes no worklog.md)
 - [ ] 9. Kits: kits.json via init, `start --kit`, kit text atop the brief, kit in run.json + hand-over, grade refuses mixed kits · files: lib/kits.mjs, lib/home.mjs, lib/runs.mjs, lib/grade.mjs, tests · CHECK: `npm test` (mixed-kit batch refused; kit text present in brief, key still absent)
 - [ ] 10. Sort → read → compare grading + modes label + reveal shows rank · files: lib/grade.mjs, tests (fake grader answering both prompt shapes) · CHECK: `npm test` (one read call per run, compare call holds no run text, sort order = check then seconds, mode labels right, verify still sound)
 - [ ] 11. `abandon` + status + docs (README, SKILL) · files: lib/runs.mjs, lib/status.mjs, envy.mjs, README.md, SKILL.md · CHECK: `npm test` (abandoned run skipped by grade, shown by status)
@@ -57,6 +57,7 @@ Out: rounds/adapt-speed task (later, with the Anne tag-team comparison), manual 
 - [ASK] Skill on claude.ai — default: Claude Code only, like x-ray-gun (it needs local CLIs).
 
 ## DECISIONS
+- KNOWN NOTE (diagnosed in-thread, unreviewed; for Aya): Codex asked twice to drop a seat-written WORKLOG.md from diff.patch. Kept by design: outside-in grading judges everything a seat produced, and one filename is an arbitrary line. Guard: diff text is defused (now including +/- diff lines, a gap this test found) and flagged when it addresses the grader; tested in grade.test.mjs.
 - Prompt injection from run text: isolation + detection flag, not base64 encoding (encoding would hurt cheap graders; Codex agreed it is proportionate for an advisory, human-read score).
 - Separate from lazy-librarian; results first, destination later (Aya: "whatever the result is gets to be a result. Then we decide").
 - Codex, Gemini and Grok here are interns/sub-agents with no house tools; main agents on other platforms are tested by Aya directly.
@@ -78,4 +79,4 @@ Out: rounds/adapt-speed task (later, with the Anne tag-team comparison), manual 
 - plan · Codex plan review folded in: task manifest, per-run starter + git baseline, evidence-pack format, family-absent grader rule, stronger checks for steps 6–7.
 
 ## WHERE IT STANDS
-Finished 2026-12-01. All 7 steps done; 35 tests pass. Pilot: Grok and Gemini Lite on diagnose-stale-total, graded blind by Codex, revealed, verified sound; findings F-001 and F-002 recorded. Haiku's run was stopped by an API safeguard and stays "started".
+Round 1 finished (steps 1–7). Round 2: step 8 done (briefs ask for the result only; no work logs). Next: step 9, kits.
