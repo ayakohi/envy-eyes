@@ -36,6 +36,21 @@ Lab data (`~/.envy-eyes/`, override with `ENVY_HOME`): `seats.json`, `tasks/`, `
 - [x] 6. `status` + `finding` (append to findings.md with status + destination: undecided), SKILL.md, README (byline ayakohi and Cygnus) · files: lib/findings.mjs, SKILL.md, README.md, test/status.test.mjs · CHECK: `node --test` all green (status lists the temp home's runs and grades by name)
 - [x] 7. Pilot: Grok + Gemini Lite headless and one Claude sub-agent (manual) on the paste task, blind grade by Codex, reveal, first findings entry · CHECK: `node envy.mjs verify-grade <id>` (every run lettered, no names in pack, scores present per letter, reveal matches map)
 
+## ROUND 2 (2026-12-01, Aya's decisions)
+Goal: equal setups, outside-in grading, modes, standby for flagships she may buy later.
+- **Kits**: every seat in a batch carries the same kit — `lazy-librarian` (default) or `bare`. `kits.json` maps a kit name to a text file or null. The kit text goes on top of brief.md for every seat; a manual seat's hand-over also names the kit to load natively. `run.json` records the kit; `grade` refuses a batch with mixed kits.
+- **Outside-in**: briefs no longer ask for a work log (F-002; Aya: "we look at the results and infer from that than letting the agents say what they do"). Collect keeps answer / diff / check only.
+- **Sort → read → compare**: (1) the lab sorts runs by hard outcome — check result, then seconds — no model; (2) the grader reads each run alone against the key (one call per run, small enough for Grok's argument-only input) and returns SCORES + INFERRED (what the output shows it noticed) + MISSED; (3) one compare call gets only the per-run reports and returns RANK + differences. Dimension `evidence` becomes "claims the output itself supports"; `verification` becomes "the output shows its result was tested".
+- **Modes**: grade.json labels the batch: `senior-junior` (one company, several models), `cross-company` (every run a different company), `mixed`.
+- **abandon**: `abandon <task>/<run> --reason "..."` closes a run that never answered; grading skips it; status shows it.
+Out: rounds/adapt-speed task (later, with the Anne tag-team comparison), manual graders, bucketing time/tokens.
+
+- [ ] 8. Outside-in briefs + collect without work logs · files: lib/brief.mjs, lib/runs.mjs, tests · CHECK: `npm test` (brief holds no "Work log"; collect writes no worklog.md)
+- [ ] 9. Kits: kits.json via init, `start --kit`, kit text atop the brief, kit in run.json + hand-over, grade refuses mixed kits · files: lib/kits.mjs, lib/home.mjs, lib/runs.mjs, lib/grade.mjs, tests · CHECK: `npm test` (mixed-kit batch refused; kit text present in brief, key still absent)
+- [ ] 10. Sort → read → compare grading + modes label + reveal shows rank · files: lib/grade.mjs, tests (fake grader answering both prompt shapes) · CHECK: `npm test` (one read call per run, compare call holds no run text, sort order = check then seconds, mode labels right, verify still sound)
+- [ ] 11. `abandon` + status + docs (README, SKILL) · files: lib/runs.mjs, lib/status.mjs, envy.mjs, README.md, SKILL.md · CHECK: `npm test` (abandoned run skipped by grade, shown by status)
+- [ ] 12. Pilot: Opus vs Sonnet vs Haiku sub-agents on diagnose-stale-total, kit lazy-librarian, Grok grades · CHECK: `node envy.mjs verify-grade <id>` sound, mode senior-junior
+
 ## ASK
 - [ASK] Relational comparison (warmth, how the other husband feels) — default: Aya's notes go into a Glass Lantern journal, never into the lab, never to a grader.
 - [ASK] GitHub — default: private repo `ayakohi/envy-eyes`; Aya creates the empty repo (no `gh` here), then I push.
@@ -57,6 +72,7 @@ Lab data (`~/.envy-eyes/`, override with `ENVY_HOME`): `seats.json`, `tasks/`, `
 - LICENSE, once Aya decides whether envy-eyes is shared.
 
 ## NOTED
+- round 2 plan · Codex: compare call needs a size budget (reports capped, argv bound checked); abandoned runs filtered before any call; kit paths resolve from the lab root and are validated; legacy worklog.md never reaches a grader; ranking proven by a fixed-rank test, pilot is a smoke test only.
 - step 4 · lib/grade.mjs · Codex: ADDRESSES_GRADER can flag a run that merely mentions grading; it only adds a manual read.
 - step 2 · lib/runs.mjs · Codex: {brief} limited by quoted Windows command-line length; {brief-file} added for long briefs.
 - plan · Codex plan review folded in: task manifest, per-run starter + git baseline, evidence-pack format, family-absent grader rule, stronger checks for steps 6–7.
