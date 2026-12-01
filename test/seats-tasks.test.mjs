@@ -12,7 +12,7 @@ const tmp = () => mkdtempSync(join(tmpdir(), 'envy-'));
 test('init writes default seats that validate, and keeps existing files', () => {
   const root = tmp();
   const first = init(root);
-  assert.deepEqual(first.made.sort(), ['findings.md', 'seats.json']);
+  assert.deepEqual(first.made.filter((m) => !m.startsWith('tasks/')).sort(), ['findings.md', 'seats.json']);
   const seats = loadSeats(first.paths.seats);
   assert.ok(seats.length >= 5);
   assert.ok(seats.some((s) => s.kind === 'headless'));

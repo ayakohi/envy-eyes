@@ -1,0 +1,11 @@
+{
+  "name": "envy-eyes",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Run the same task on different AI seats, grade them blind, keep the results as results.",
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "engines": { "node": ">=22" }
+}
