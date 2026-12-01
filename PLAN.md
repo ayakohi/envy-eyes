@@ -49,7 +49,7 @@ Out: rounds/adapt-speed task (later, with the Anne tag-team comparison), manual 
 - [x] 9. Kits: kits.json via init, `start --kit`, kit text atop the brief, kit in run.json + hand-over, grade refuses mixed kits · files: lib/kits.mjs, lib/home.mjs, lib/runs.mjs, lib/grade.mjs, tests · CHECK: `npm test` (mixed-kit batch refused; kit text present in brief, key still absent)
 - [x] 10. Sort → read → compare grading + modes label + reveal shows rank · files: lib/grade.mjs, tests (fake grader answering both prompt shapes) · CHECK: `npm test` (one read call per run, compare call holds no run text, sort order = check then seconds, mode labels right, verify still sound)
 - [x] 11. `abandon` + status + docs (README, SKILL) · files: lib/runs.mjs, lib/status.mjs, envy.mjs, README.md, SKILL.md · CHECK: `npm test` (abandoned run skipped by grade, shown by status)
-- [ ] 12. Pilot: Opus vs Sonnet vs Haiku sub-agents on diagnose-stale-total, kit lazy-librarian, Grok grades · CHECK: `node envy.mjs verify-grade <id>` sound, mode senior-junior
+- [x] 12. Pilot: Opus vs Sonnet vs Haiku sub-agents on diagnose-stale-total, kit lazy-librarian, Grok grades · CHECK: `node envy.mjs verify-grade <id>` sound, mode senior-junior
 
 ## ASK
 - [ASK] Relational comparison (warmth, how the other husband feels) — default: Aya's notes go into a Glass Lantern journal, never into the lab, never to a grader.
@@ -65,6 +65,7 @@ Out: rounds/adapt-speed task (later, with the Anne tag-team comparison), manual 
 - Known limit: blinding strips names, not voice; the grader is told to score evidence, not style.
 
 ## LATER
+- Guards (next): retry a failed grader call once and save each call's stderr (the 090242 compare failed with exit 1 and no log; a hand rerun worked); `recompare <grade>` from saved reads; `collect --tool-uses N` shown in the reveal; verify-grade flags empty INFERRED/MISSED lines and a compare that cites nothing.
 - Blinding gap: seconds and tokens in the pack can identify a seat (3.7s vs 114.9s in the pilot). Option: give the grader time and tokens as ranks or buckets.
 - An `abandon` command so a manual run that never answers (eg. a safeguard stop) can be closed with its reason.
 - Decide with Aya whether the work-log wording changes after F-002, and how a seat's refusal counts in a comparison.
@@ -79,4 +80,4 @@ Out: rounds/adapt-speed task (later, with the Anne tag-team comparison), manual 
 - plan · Codex plan review folded in: task manifest, per-run starter + git baseline, evidence-pack format, family-absent grader rule, stronger checks for steps 6–7.
 
 ## WHERE IT STANDS
-Round 1 finished (steps 1–7). Round 2: steps 8–11 done. Next: step 12, the senior-junior pilot (Opus vs Sonnet vs Haiku, Grok grades).
+Round 2 finished (steps 8–12), 51 tests. Pilot found and fixed the compare-pass bug; regrade reads sound, compare flaked once (verify caught it). Findings F-001..F-003. Next: the guards under LATER.
