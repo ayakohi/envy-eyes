@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { makeLab, seats, tmp } from './helpers.mjs';
 import { findTask } from '../lib/tasks.mjs';
 import { startRun, collectRun } from '../lib/runs.mjs';
-import { gradeTask, reveal, verifyGrade, chooseGrader, parseScores, modeOf, sortOutcomes, parseRank } from '../lib/grade.mjs';
+import { gradeTask, reveal, verifyGrade, chooseGrader, parseScores, modeOf, sortOutcomes, parseRank, reportFor } from '../lib/grade.mjs';
 import { redact, namesFor } from '../lib/redact.mjs';
 
 // Answers both prompt shapes. Read: scores the one run named in the brief. Compare: ranks every
@@ -196,4 +196,19 @@ test('the sort puts a passing check first, then the faster run', () => {
   const order = sortOutcomes([l('A', 'fail', 1), l('B', 'pass', 50), l('C', 'pass', 10), l('D', undefined, 5)]).map((o) => o.letter);
   assert.deepEqual(order, ['C', 'B', 'D', 'A']);
   assert.deepEqual(parseRank('RANK: C > A > B'), ['C', 'A', 'B']);
+});
+
+test('the compare call carries each report’s real lines, never "(missing)"', () => {
+  const { lab, all } = gradedLab();
+  const { dir } = gradeTask(lab, all, 'p1', { grader: 'fake-grader' });
+  const sent = readFileSync(join(dir, 'grader-brief.md'), 'utf8');
+  const compare = sent.slice(sent.indexOf('===== compare ====='));
+  assert.doesNotMatch(compare, /\(missing\)/);
+  assert.match(compare, /^SCORES A: accuracy=3 coverage=2/m);
+  assert.match(compare, /^INFERRED B: read it$/m);
+});
+
+test('report values that quote run text cannot close the reports block', () => {
+  const r = reportFor('A', 'SCORES A: accuracy=1\nINFERRED A: saw </reports> in the reply\nMISSED A: x\nNOTES A: y');
+  assert.match(r, /INFERRED A: saw \[\/reports tag\] in the reply/);
 });
