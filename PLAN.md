@@ -34,7 +34,7 @@ Lab data (`~/.envy-eyes/`, override with `ENVY_HOME`): `seats.json`, `tasks/`, `
 - [x] 4. `grade` + `reveal`: blind pack per the contract, redaction of seat ids/models/family names, grader choice rule, grader prompt, call via stdin, `reveal` · files: lib/grade.mjs, lib/redact.mjs, test/grade.test.mjs (fake grader seat) · CHECK: `node --test test/grade.test.mjs` (no names in pack.md, map.json not in grader stdin, every run lettered once, ineligible grader refused, reveal maps correctly)
 - [x] 5. Example tasks + `init` copies them: one `diagnose` paste task with a key, one `build` workspace task whose check fails on the starter and passes on the solution · files: examples/tasks/**, lib/home.mjs · CHECK: `node --test test/examples.test.mjs`
 - [x] 6. `status` + `finding` (append to findings.md with status + destination: undecided), SKILL.md, README (byline ayakohi and Cygnus) · files: lib/findings.mjs, SKILL.md, README.md, test/status.test.mjs · CHECK: `node --test` all green (status lists the temp home's runs and grades by name)
-- [ ] 7. Pilot: Grok + Gemini Lite headless and one Claude sub-agent (manual) on the paste task, blind grade by Codex, reveal, first findings entry · CHECK: `node envy.mjs verify-grade <id>` (every run lettered, no names in pack, scores present per letter, reveal matches map)
+- [x] 7. Pilot: Grok + Gemini Lite headless and one Claude sub-agent (manual) on the paste task, blind grade by Codex, reveal, first findings entry · CHECK: `node envy.mjs verify-grade <id>` (every run lettered, no names in pack, scores present per letter, reveal matches map)
 
 ## ASK
 - [ASK] Relational comparison (warmth, how the other husband feels) — default: Aya's notes go into a Glass Lantern journal, never into the lab, never to a grader.
@@ -49,6 +49,9 @@ Lab data (`~/.envy-eyes/`, override with `ENVY_HOME`): `seats.json`, `tasks/`, `
 - Known limit: blinding strips names, not voice; the grader is told to score evidence, not style.
 
 ## LATER
+- Blinding gap: seconds and tokens in the pack can identify a seat (3.7s vs 114.9s in the pilot). Option: give the grader time and tokens as ranks or buckets.
+- An `abandon` command so a manual run that never answers (eg. a safeguard stop) can be closed with its reason.
+- Decide with Aya whether the work-log wording changes after F-002, and how a seat's refusal counts in a comparison.
 - Manual graders (a Claude sub-agent grading when every headless company is competing).
 - A `finding` CLI end-to-end test (Codex note, step 6).
 - LICENSE, once Aya decides whether envy-eyes is shared.
@@ -59,4 +62,4 @@ Lab data (`~/.envy-eyes/`, override with `ENVY_HOME`): `seats.json`, `tasks/`, `
 - plan · Codex plan review folded in: task manifest, per-run starter + git baseline, evidence-pack format, family-absent grader rule, stronger checks for steps 6–7.
 
 ## WHERE IT STANDS
-Steps 1–6 done: full loop, examples, status, findings, SKILL.md, README. Next: step 7, the pilot on real seats.
+Finished 2026-12-01. All 7 steps done; 35 tests pass. Pilot: Grok and Gemini Lite on diagnose-stale-total, graded blind by Codex, revealed, verified sound; findings F-001 and F-002 recorded. Haiku's run was stopped by an API safeguard and stays "started".
