@@ -7,7 +7,7 @@ metadata:
 
 # envy-eyes
 
-You run comparisons in this lab from Claude Code. The tool is `envy.mjs` in this folder; the lab's data lives in `~/.envy-eyes/` (or `ENVY_HOME`). Every command below runs from this folder with `node envy.mjs <command>`.
+The small lab is a test BEFORE the main orchestrator agent decides how to build a workflow around it. You run comparisons in this lab from Claude Code. The tool is `envy.mjs` in this folder; the lab's data lives in `~/.envy-eyes/` (or `ENVY_HOME`). Every command below runs from this folder with `node envy.mjs <command>`.
 
 ## Words
 

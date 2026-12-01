@@ -4,6 +4,8 @@
 
 Your friend's model caught a bug yours missed. Was it the model, the harness, the prompt, or luck? envy-eyes runs **the same task on different AI seats**, grades them **blind**, and keeps every difference as a **result**. What a result becomes later (a build, a skill, a standing instruction, nothing at all) is your call, once you have seen it.
 
+The small lab is a test BEFORE the main orchestrator agent decides how to build a workflow around it.
+
 Node 22 or newer. Nothing to install. Built and tested on Windows.
 
 ## Quick start
