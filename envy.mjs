@@ -5,11 +5,12 @@
 //   node envy.mjs seats
 //   node envy.mjs new-task <name> --family build|diagnose|arbitrate --mode workspace|paste
 //   node envy.mjs start <task> --seat <seat-id> [--timeout <seconds>]
+//   node envy.mjs collect <task>/<run> [--answer <file>] [--intervention "..."] [--seconds N] [--tokens N]
 
 import { init, requireLab } from './lib/home.mjs';
 import { loadSeats, getSeat } from './lib/seats.mjs';
 import { scaffoldTask, findTask } from './lib/tasks.mjs';
-import { startRun } from './lib/runs.mjs';
+import { startRun, collectRun, runDir } from './lib/runs.mjs';
 
 function args(argv) {
   const pos = [], opts = {};
@@ -17,8 +18,10 @@ function args(argv) {
     if (argv[i].startsWith('--')) {
       const key = argv[i].slice(2);
       const next = argv[i + 1];
-      if (next === undefined || next.startsWith('--')) opts[key] = true;
-      else { opts[key] = next; i++; }
+      const value = next === undefined || next.startsWith('--') ? true : (i++, next);
+      // A repeated option (eg. --intervention twice) keeps every value.
+      if (key in opts) opts[key] = [].concat(opts[key], value);
+      else opts[key] = value;
     } else pos.push(argv[i]);
   }
   return { pos, opts };
@@ -50,6 +53,14 @@ const COMMANDS = {
     console.log(`Run folder: ${dir}`);
     if (handOver) console.log(handOver);
     else console.log(`${run.status}${run.error ? `: ${run.error}` : ''} in ${run.seconds}s${run.tokens ? `, ${run.tokens} tokens` : ''}`);
+  },
+  collect({ pos, opts }) {
+    const p = requireLab();
+    if (!pos[0]) throw new Error('Name the run: collect <task>/<run>');
+    const dir = runDir(p.runs, pos[0]);
+    const interventions = opts.intervention === undefined ? [] : [].concat(opts.intervention).map(String);
+    const run = collectRun(p, dir, { answerFrom: opts.answer, interventions, seconds: opts.seconds, tokens: opts.tokens });
+    console.log(`Collected ${pos[0]}${run.check ? `: check ${run.check}` : ''}, ${run.seconds}s, ${run.interventions.length} intervention(s).`);
   },
 };
 

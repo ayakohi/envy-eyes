@@ -18,18 +18,18 @@ test('paste brief inlines files and never holds the key', () => {
 test('headless seat on stdin: answer, timing and tokens are saved', () => {
   const lab = makeLab();
   const { dir, run } = startRun(lab, findTask(lab.tasks, 'p1'), seats.stdin);
-  assert.equal(run.status, 'answered', run.error);
+  assert.equal(run.status, 'collected', run.error);
   const answer = readFileSync(join(dir, 'answer.md'), 'utf8');
   assert.match(answer, /ANSWER from stdin, \d{2,} chars, has key: false/);
   assert.equal(run.tokens, 1234);
   assert.equal(typeof run.seconds, 'number');
-  assert.deepEqual(readRun(dir).status, 'answered');
+  assert.deepEqual(readRun(dir).status, 'collected');
 });
 
 test('headless seat with {brief} and {answer} placeholders', () => {
   const lab = makeLab();
   const { dir, run } = startRun(lab, findTask(lab.tasks, 'p1'), seats.argFile);
-  assert.equal(run.status, 'answered', run.error);
+  assert.equal(run.status, 'collected', run.error);
   assert.match(readFileSync(join(dir, 'answer.md'), 'utf8'), /ANSWER via file; brief starts: # p1/);
 });
 
@@ -81,7 +81,7 @@ test('a brief too long for one argument fails with a clear reason; {brief-file} 
   const viaFile = { ...seats.argFile, id: 'fake-file', command: [process.execPath, '-e',
     "const fs=require('fs');fs.writeFileSync(process.argv[2],'read '+fs.readFileSync(process.argv[1],'utf8').length)", '{brief-file}', '{answer}'] };
   const ok = startRun(lab, task, viaFile);
-  assert.equal(ok.run.status, 'answered', ok.run.error);
+  assert.equal(ok.run.status, 'collected', ok.run.error);
   assert.match(readFileSync(join(ok.dir, 'answer.md'), 'utf8'), /read 4\d{4}/);
 });
 

@@ -30,7 +30,7 @@ Lab data (`~/.envy-eyes/`, override with `ENVY_HOME`): `seats.json`, `tasks/`, `
 ## STEPS
 - [x] 1. Skeleton + contracts: lab home, default `seats.json` via `init`, `seats`, task loader with validation, `new-task` scaffold · files: envy.mjs, lib/home.mjs, lib/seats.mjs, lib/tasks.mjs, test/fixtures/**, test/seats-tasks.test.mjs · CHECK: `node --test test/seats-tasks.test.mjs` (bad manifests rejected, scaffold loads)
 - [x] 2. `start`: run folder, brief from task + neutral run rules (files inlined for paste; workspace copied from starter with a git baseline); headless seats run with stdin brief + timeout, saving answer + seconds; manual seats get printed hand-over steps · files: lib/runs.mjs, lib/brief.mjs, test/start.test.mjs (fake `node` echo seat) · CHECK: `node --test test/start.test.mjs` (brief never contains key.md; workspace has baseline commit)
-- [ ] 3. `collect`: diff against the baseline, run the task check in the workspace, import answer/worklog files, record end time + interventions · files: lib/runs.mjs, test/collect.test.mjs · CHECK: `node --test test/collect.test.mjs` (changed file shows in diff.patch; failing/passing check recorded)
+- [x] 3. `collect`: diff against the baseline, run the task check in the workspace, import answer/worklog files, record end time + interventions · files: lib/runs.mjs, test/collect.test.mjs · CHECK: `node --test test/collect.test.mjs` (changed file shows in diff.patch; failing/passing check recorded)
 - [ ] 4. `grade` + `reveal`: blind pack per the contract, redaction of seat ids/models/family names, grader choice rule, grader prompt, call via stdin, `reveal` · files: lib/grade.mjs, lib/redact.mjs, test/grade.test.mjs (fake grader seat) · CHECK: `node --test test/grade.test.mjs` (no names in pack.md, map.json not in grader stdin, every run lettered once, ineligible grader refused, reveal maps correctly)
 - [ ] 5. Example tasks + `init` copies them: one `diagnose` paste task with a key, one `build` workspace task whose check fails on the starter and passes on the solution · files: examples/tasks/**, lib/home.mjs · CHECK: `node --test test/examples.test.mjs`
 - [ ] 6. `status` + `finding` (append to findings.md with status + destination: undecided), SKILL.md, README (byline ayakohi and Cygnus) · files: lib/findings.mjs, SKILL.md, README.md, test/status.test.mjs · CHECK: `node --test` all green (status lists the temp home's runs and grades by name)
@@ -54,4 +54,4 @@ Lab data (`~/.envy-eyes/`, override with `ENVY_HOME`): `seats.json`, `tasks/`, `
 - plan · Codex plan review folded in: task manifest, per-run starter + git baseline, evidence-pack format, family-absent grader rule, stronger checks for steps 6–7.
 
 ## WHERE IT STANDS
-Steps 1–2 done: lab, seats, tasks, `start` (headless + hand-over). Next: step 3, `collect`.
+Steps 1–3 done: lab, seats, tasks, `start`, `collect`. Next: step 4, blind `grade` + `reveal`.
