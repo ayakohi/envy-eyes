@@ -9,6 +9,8 @@
 //   node envy.mjs grade <task> [--run <task>/<run> ...] [--grader <seat-id>] [--timeout <seconds>]
 //   node envy.mjs reveal <grade-id>
 //   node envy.mjs verify-grade <grade-id>
+//   node envy.mjs status
+//   node envy.mjs finding --title "..." --seen "<grade or run ids>" --difference "..." [--status Observed] [--destination undecided]
 
 import { join } from 'node:path';
 import { init, requireLab } from './lib/home.mjs';
@@ -16,6 +18,8 @@ import { loadSeats, getSeat } from './lib/seats.mjs';
 import { scaffoldTask, findTask } from './lib/tasks.mjs';
 import { startRun, collectRun, runDir } from './lib/runs.mjs';
 import { gradeTask, reveal, verifyGrade } from './lib/grade.mjs';
+import { status } from './lib/status.mjs';
+import { addFinding } from './lib/findings.mjs';
 
 function seconds(opts) {
   const s = opts.timeout ? Number(opts.timeout) : 600;
@@ -90,6 +94,14 @@ const COMMANDS = {
     if (!problems.length) { console.log(`Grade ${pos[0]} is sound.`); return; }
     console.log(problems.map((x) => `- ${x}`).join('\n'));
     process.exitCode = 1;
+  },
+  status() {
+    console.log(status(requireLab()));
+  },
+  finding({ opts }) {
+    const p = requireLab();
+    const id = addFinding(p.findings, { title: opts.title, status: opts.status, seen: opts.seen, difference: opts.difference, destination: opts.destination });
+    console.log(`${id} added to ${p.findings}`);
   },
 };
 

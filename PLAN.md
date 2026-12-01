@@ -33,7 +33,7 @@ Lab data (`~/.envy-eyes/`, override with `ENVY_HOME`): `seats.json`, `tasks/`, `
 - [x] 3. `collect`: diff against the baseline, run the task check in the workspace, import answer/worklog files, record end time + interventions · files: lib/runs.mjs, test/collect.test.mjs · CHECK: `node --test test/collect.test.mjs` (changed file shows in diff.patch; failing/passing check recorded)
 - [x] 4. `grade` + `reveal`: blind pack per the contract, redaction of seat ids/models/family names, grader choice rule, grader prompt, call via stdin, `reveal` · files: lib/grade.mjs, lib/redact.mjs, test/grade.test.mjs (fake grader seat) · CHECK: `node --test test/grade.test.mjs` (no names in pack.md, map.json not in grader stdin, every run lettered once, ineligible grader refused, reveal maps correctly)
 - [x] 5. Example tasks + `init` copies them: one `diagnose` paste task with a key, one `build` workspace task whose check fails on the starter and passes on the solution · files: examples/tasks/**, lib/home.mjs · CHECK: `node --test test/examples.test.mjs`
-- [ ] 6. `status` + `finding` (append to findings.md with status + destination: undecided), SKILL.md, README (byline ayakohi and Cygnus) · files: lib/findings.mjs, SKILL.md, README.md, test/status.test.mjs · CHECK: `node --test` all green (status lists the temp home's runs and grades by name)
+- [x] 6. `status` + `finding` (append to findings.md with status + destination: undecided), SKILL.md, README (byline ayakohi and Cygnus) · files: lib/findings.mjs, SKILL.md, README.md, test/status.test.mjs · CHECK: `node --test` all green (status lists the temp home's runs and grades by name)
 - [ ] 7. Pilot: Grok + Gemini Lite headless and one Claude sub-agent (manual) on the paste task, blind grade by Codex, reveal, first findings entry · CHECK: `node envy.mjs verify-grade <id>` (every run lettered, no names in pack, scores present per letter, reveal matches map)
 
 ## ASK
@@ -49,6 +49,9 @@ Lab data (`~/.envy-eyes/`, override with `ENVY_HOME`): `seats.json`, `tasks/`, `
 - Known limit: blinding strips names, not voice; the grader is told to score evidence, not style.
 
 ## LATER
+- Manual graders (a Claude sub-agent grading when every headless company is competing).
+- A `finding` CLI end-to-end test (Codex note, step 6).
+- LICENSE, once Aya decides whether envy-eyes is shared.
 
 ## NOTED
 - step 4 · lib/grade.mjs · Codex: ADDRESSES_GRADER can flag a run that merely mentions grading; it only adds a manual read.
@@ -56,4 +59,4 @@ Lab data (`~/.envy-eyes/`, override with `ENVY_HOME`): `seats.json`, `tasks/`, `
 - plan · Codex plan review folded in: task manifest, per-run starter + git baseline, evidence-pack format, family-absent grader rule, stronger checks for steps 6–7.
 
 ## WHERE IT STANDS
-Steps 1–5 done: the whole run → grade → reveal loop, plus two example tasks. Next: step 6, status, findings, SKILL.md, README.
+Steps 1–6 done: full loop, examples, status, findings, SKILL.md, README. Next: step 7, the pilot on real seats.
