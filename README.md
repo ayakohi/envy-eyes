@@ -17,7 +17,8 @@ node envy.mjs init --primary <family>                      # makes ~/.envy-eyes;
 node envy.mjs seats                                        # who can sit the test
 node envy.mjs start diagnose-stale-total --seat grok-cli-sub
 node envy.mjs start diagnose-stale-total --seat gemini-cli-sub
-node envy.mjs grade diagnose-stale-total                   # blind: sort, read each run alone, compare
+node envy.mjs grade diagnose-stale-total --passes 2        # blind: sort, read each run and gold alone, gold gate, compare
+node envy.mjs recompare <grade-id>                         # rerun the compare from saved reads, no read calls
 node envy.mjs reveal <grade-id>                            # letters back to seats
 node envy.mjs verify-grade <grade-id>                      # was the grade sound?
 node envy.mjs finding --title "..." --seen <grade-id> --difference "..."
@@ -32,7 +33,9 @@ node envy.mjs status
 | **Task** | A lab-made problem in one of two modes. `paste`: the files are inlined and the answer is text, so even tool-less CLIs can sit it. `workspace`: the seat edits a starter folder and `check.mjs` judges it. Families: `build`, `diagnose`, `arbitrate`. |
 | **Run** | One seat on one task. Keeps the brief, the answer or diff, the check result, the seat's own work log, time, tokens and any help you gave. |
 | **Kit** | The working method every seat in a batch carries: `lazy-librarian` (default) or `bare`. Its text sits on top of the brief. Grading refuses a batch with mixed kits, so setups stay equal. |
-| **Grade** | Outside-in, in three passes. **Sort**: the lab orders runs by hard outcome (check, then time). **Read**: a grader from a company with no run in the batch reads each run alone against the answer key, scores it 0–4 (accuracy, coverage, evidence, verification, tool reach, efficiency) and infers what it noticed and missed. **Compare**: the grader gets only the reports and ranks the runs. |
+| **Grade** | Outside-in. **Sort**: the lab orders runs by hard outcome (check, then time). **Read**: each judge, from a company with no run in the batch and not the primary seat's, reads each run and gold alone against the answer key, scores it 0–4 (accuracy, coverage, evidence, verification, tool reach, efficiency), infers what it noticed and missed, names the key's LEVELS it CONSIDERED, and lists real findings BEYOND the key, which never lower a score. **Gold gate**: a pass that misreads a gold is rejected. **Compare**: the lead judge gets only the reports of the lead pass and ranks the runs. |
+| **Judge pass** | One full read of every run by one judge. `--passes N` (1 to 5, default 1) repeats it; up to two judge families take part (`--graders a,b`, or picked by the lab). A failed call is sent once more and never counts as a pass. `scores.md` shows an agreement table with every gap over 1 point marked, and says so when only one family judged. Each call's stderr is kept beside its report. |
+| **Gold** | A planted answer with a known accuracy, written by the primary seat in the task's `gold/` folder: `known-good.md`, `known-bad.md`, `confidently-wrong.md`, each opening with `EXPECT accuracy: N`. Golds are lettered and read like runs, kept out of the rank, and catch a judge that is off by more than 1 point. |
 | **Mode** | What a grade compares, from who competes: `senior-junior` (eg. Opus vs Sonnet, Neon vs Hydrogen), `cross-company` (eg. Opus vs Sol vs Neon), `mixed`, `repeat`. |
 | **Finding** | One observed difference, with its evidence and a status: Observed, Repeated, Validated, Rejected or Unresolved. |
 

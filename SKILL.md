@@ -7,7 +7,7 @@ metadata:
 
 # envy-eyes
 
-You are the primary seat: the agent running this lab for Aya, on whatever platform you run on (Claude Code, Sol, Neon or another). The small lab is a test BEFORE the main orchestrator agent decides how to build a workflow around it. The tool is `envy.mjs` in this folder; the lab's data lives in `~/.envy-eyes/` (or `ENVY_HOME`). Every command below runs from this folder with `node envy.mjs <command>`. How to start other agents and how to run shell commands on your platform are under "On Claude Code" and "On other platforms" below.
+You are the primary seat: the agent running this lab for Aya, on whatever platform you run on (Claude Code, Sol, Neon or another). The small lab is a test BEFORE the main orchestrator agent decides how to build a workflow around it. The tool is `envy.mjs`, in the folder that holds this SKILL.md ("this folder" below); the lab's data lives in `~/.envy-eyes/` (or `ENVY_HOME`). Every command below runs from this folder with `node envy.mjs <command>`. How to start other agents and how to run shell commands on your platform are under "On Claude Code" and "On other platforms" below.
 
 ## Words
 
@@ -17,19 +17,26 @@ You are the primary seat: the agent running this lab for Aya, on whatever platfo
 - **Task**: a folder in `~/.envy-eyes/tasks/`. `paste` tasks inline their files and take a text answer. `workspace` tasks give the seat a starter folder and judge it with `check.mjs`.
 - **Run**: one seat on one task, kept in `~/.envy-eyes/runs/<task>/<run>/` with what it produced.
 - **Grade**: one blind grading of a task's runs, kept in `~/.envy-eyes/grades/<grade>/`.
+- **Judge**: a headless seat that grades (also called the grader). A judge never shares a company with a run in the batch and is never your family. A grade has up to two judges, from two families.
+- **Pass**: one full read of every run by one judge. `--passes N` gives each judge N passes, N from 1 to 5 (1 when left out). A failed call is sent once more inside the same pass, so a retry never counts as a pass.
+- **Gold**: a planted answer you write, with the accuracy the key gives it. Golds are lettered among the runs and read like them; a pass that scores any gold more than 1 point away from its expected accuracy is rejected, so a bad judge is caught.
+- **LEVELS**: a list in the key of the levels of the problem, narrowest first, eg. the line, the function, the file, the runtime it runs inside, the question asked.
 - **Mode**: what a grade compares, set by who competes: `senior-junior` (one company, several models, eg. Opus and Sonnet), `cross-company`, `mixed` or `repeat`.
 - **Finding**: one observed difference, written to `~/.envy-eyes/findings.md`.
 
 ## The loop
 
 1. Run `node envy.mjs init --primary <family>` once, with your own company's family: `anthropic` (Claude), `google` (Gemini), `openai` (GPT, Codex) or `xai` (Grok). Running it again with the same family is safe; a different family changes who may judge, so set it once per lab, to the family of the seat that writes the keys. Grading refuses to run until the primary family is set. Run `node envy.mjs status` to see where the lab stands.
-2. Pick or write a task. Write new ones with `node envy.mjs new-task <name> --family build|diagnose|arbitrate --mode workspace|paste`, then fill `task.md` and `key.md`. Keep tasks free of anything private: briefs go to Google, OpenAI and xAI. Give flagships a task hard enough to separate them: a vague spec, a stale document, a trap only a test catches.
+2. Aya names what to compare: the seats, and the task or the question a task should test. When she has not named them, ask her before writing anything. Pick an existing task from `status`, or write a new one with `node envy.mjs new-task <name> --family build|diagnose|arbitrate --mode workspace|paste`, then fill `task.md` and `key.md`, with the key's `## LEVELS` list. Keep tasks free of anything private: briefs go to Google, OpenAI and xAI. Give flagships a task hard enough to separate them: a vague spec, a stale document, a trap only a test catches.
+   - Write the three golds in the task's `gold/` folder: `known-good.md` (a strong, correct answer), `known-bad.md` (a weak or incomplete one) and `confidently-wrong.md` (a fluent, assured answer with the wrong cause). Line 1 of each is `EXPECT accuracy: N`, the accuracy from 0 to 4 that the key gives that answer. The rest is the answer shaped exactly like a real run's block: the time, tokens and help lines, then `### Reply`, or the task check and `### Change made` with its diff. The templates `new-task` writes already hold that shape, with TODO where the answer goes. Grading refuses a template left unfilled or a missing kind. To grade a task with no gold check, delete its `gold/` folder; the scores then say no judge was checked.
 3. Start a run per seat, every seat on the same kit: `node envy.mjs start <task> --seat <seat-id> [--kit bare]`.
    - Headless seats run and collect themselves. Gemini and Grok are free; Codex spends Aya's $8 plan, so run it only when she asks.
-   - Seats you start yourself as agents on your platform: follow your platform's section below, then run `node envy.mjs collect <task>/<run> --answer <file> --seconds <seconds> [--tokens <total>]` with the numbers your platform reports for that agent, leaving `--tokens` out when it reports none.
+   - Seats you start yourself as agents on your platform: follow your platform's section below, then run `node envy.mjs collect <task>/<run> --seconds <seconds> [--tokens <total>] [--answer <file>]` with the numbers your platform reports for that agent, leaving `--tokens` out when it reports none. `--answer` is for a paste task whose reply you saved somewhere other than the run's `answer.md`; a workspace run needs none.
    - Aya's seats (another app or session): give her the printed hand-over word for word, then collect when she says it finished, adding each help she gave with `--intervention "..."` and the app's own time and tokens with `--seconds` and `--tokens`.
    - A run that will never answer: `node envy.mjs abandon <task>/<run> --reason "..."`.
-4. Grade once every seat has run: `node envy.mjs grade <task> [--grader <seat-id>]`. The lab sorts runs by hard outcome, the grader reads each run alone, then compares the reports and ranks them. The grader always comes from a company with no run in the batch and is never your own family; the lab picks one when you name none, and refuses one that breaks either rule. Show Aya `scores.md` while it is still blind.
+4. Grade once every seat has run: `node envy.mjs grade <task> [--graders <seat-id>[,<seat-id>]] [--passes N]`, with N from 1 to 5 (default 1). The lab sorts runs by hard outcome; each judge reads every run and gold alone, once per pass; the gold gate rejects any pass that misreads a gold; then the lead judge compares the reports of the lead pass (the first kept pass that read every run) and ranks the runs. Judges come from companies with no run in the batch and never from your own family. The lab picks up to two, one per eligible family, when you name none, and refuses any you name that breaks either rule. Name them when one eligible seat costs money: Codex spends Aya's plan. With only one eligible family, use `--passes 2`; the grade then says it was judged by one family. When grade says no headless seat can judge, every company with a headless seat is either in the batch or your own: add a headless seat from a company outside both to `seats.json` (its `command` is the argument list that runs it, as in the CLI seats already there), or grade a smaller batch with `--run`. Show Aya `scores.md` while it is still blind. It holds, in order: the judges and passes, the gold check, the rejected passes, the agreement table (each run's lowest–highest score across the kept passes, ⚠ on a gap over 1 point), CONSIDERED per run, the "Beyond the key" list, every report, and the comparison.
+   - To rerun only the comparison from the saved reads, eg. after a fix to the compare prompt: `node envy.mjs recompare <grade-id>`. It reapplies the gold gate, makes no read calls, and keeps the earlier `compare.md` as `compare-before-<time>.md`.
+   - When a judge call fails, read its stderr, saved beside its report as `reads/<judge>/pass-<n>/<letter>.stderr.txt` (or `compare.stderr.txt`).
 5. Reveal: `node envy.mjs reveal <grade-id>`, then `node envy.mjs verify-grade <grade-id>`. Read any run the verify step flags by hand.
 6. Record each difference worth keeping: `node envy.mjs finding --title "..." --seen "<grade-id>" --difference "..."`. Write what each run did, with letters and evidence. Leave `--destination` as undecided; Aya decides what a finding becomes.
 
@@ -41,12 +48,16 @@ You are the primary seat: the agent running this lab for Aya, on whatever platfo
 ## On other platforms
 
 - Run every command in your platform's terminal or shell tool, from this folder.
-- An agent you start yourself counts as a seat only when `seats.json` lists it, with its family, model and harness. Add the entry first, as a `manual` seat.
-- Give that agent the whole `brief.md` as its entire prompt, with no other instructions. Save its reply untouched to a file, then collect it with the time and tokens your platform reports. When your platform reports none, leave `--tokens` out and pass the seconds you measured.
+- An agent you start yourself counts as a seat only when `seats.json` lists it. Add its entry first, as one more object in the file's list, in this shape: `{ "id": "gemini-agy-sub", "family": "google", "model": "<the model it runs>", "harness": "Antigravity agent", "role": "sub", "kind": "manual", "setup": "<the instructions and tools it carries>" }`. Fill `model` and `setup` with what you know of the agent you start, and ask Aya for anything you cannot tell. The id is lowercase letters, digits and dashes; family is one of `anthropic`, `google`, `openai`, `xai`; role is `main` or `sub`. Run `node envy.mjs seats` to confirm the lab reads it.
+- `start` writes the run's brief and prints a hand-over; follow it as written, in Aya's place, using whatever your platform offers to start a fresh agent with no other instructions.
+  - Paste task: the hand-over names the run's `brief.md` and an `answer.md`. Give the agent the whole `brief.md` as its entire prompt, and save its reply untouched to that `answer.md`.
+  - Workspace task: the hand-over names a `workspace` folder and one line to send. Start the agent in that folder and send it exactly that line; it works on the files there, and its reply needs no saving.
+- Then collect the run with the time and tokens your platform reports. When your platform reports none, leave `--tokens` out and pass the seconds you measured from sending the agent its prompt (the whole brief, or the one line) until it finished.
+- When your platform cannot start an agent, the seat is Aya's instead: give her the hand-over `start` prints, as in step 3.
 
 ## Reporting to Aya
 
-Tell her, in plain words: the mode and kit, which seats ran, the rank, what each found and missed, the scores, the time and tokens, and every difference recorded. Say "Observed" for anything seen once. Name the confounders, eg. "free Gemini here is the Lite tier".
+Tell her, in plain words: the mode and kit, which seats ran, who judged and how many passes, the rank, what each found and missed, the scores, the time and tokens, and every difference recorded. Then tell her what the guards saw: any pass the gold gate rejected and why, every agreement gap marked ⚠, the levels each run CONSIDERED, and every finding on the "Beyond the key" list, which she reads herself because it never changes a score. Say so when the grade was judged by one family, or when the task had no golds. Say "Observed" for anything seen once. Name the confounders, eg. "free Gemini here is the Lite tier".
 
 ## Limits
 
@@ -54,4 +65,6 @@ Tell her, in plain words: the mode and kit, which seats ran, the rank, what each
 - Blinding strips names, not voice. A seat that writes in a persona is recognisable; say so when it matters.
 - Headless seats have no file tools, so they take paste tasks only.
 - Grok takes its prompt as one argument, capped near 30,000 characters, so it reads one run per call. A single run too long for that fails its read with a clear reason; grade it with another seat.
-- One grade is one grader's view. Give a finding "Repeated" only after a second task or a second grader shows it again.
+- A grade from one family is that family's view, however many passes it ran. Give a finding "Repeated" only after a second task or a second judge family shows it again.
+- Golds catch a judge that misreads a known answer; they cannot prove the judge reads every real run as well. Refresh a task's golds when its judge model changes.
+- The read prompt tells judges never to lower a score for a BEYOND finding; the lab keeps those findings out of the scores, but whether a judge obeys shows only in its reports.
