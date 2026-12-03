@@ -7,7 +7,7 @@
 //   node envy.mjs start <task> --seat <seat-id> [--kit <name>] [--timeout <seconds>]
 //   node envy.mjs collect <task>/<run> [--answer <file>] [--intervention "..."] [--seconds N] [--tokens N]
 //   node envy.mjs abandon <task>/<run> --reason "..."
-//   node envy.mjs grade <task> [--run <task>/<run> ...] [--grader <seat-id>] [--timeout <seconds>]
+//   node envy.mjs grade <task> [--run <task>/<run> ...] [--graders <seat-id>[,<seat-id>]] [--passes N] [--timeout <seconds>]
 //   node envy.mjs reveal <grade-id>
 //   node envy.mjs verify-grade <grade-id>
 //   node envy.mjs status
@@ -93,8 +93,12 @@ const COMMANDS = {
     if (!pos[0]) throw new Error('Name the task: grade <task>');
     const refs = opts.run === undefined ? undefined : [].concat(opts.run).map(String);
     console.log(`Grading ${pos[0]} blind...`);
-    const { dir, grade } = gradeTask(p, loadSeats(p.seats), pos[0], { refs, grader: opts.grader, timeoutSec: seconds(opts) });
-    console.log(`Grade ${grade.id} (${grade.mode}, kit ${grade.kit}): ${grade.runs} run(s) graded by ${grade.grader}${grade.error ? `, FAILED: ${grade.error}` : ''}.`);
+    for (const k of ['grader', 'graders', 'passes']) if (opts[k] === true || Array.isArray(opts[k])) throw new Error(`Give --${k} one value`);
+    const graders = [opts.graders, opts.grader].filter(Boolean).flatMap((v) => String(v).split(',')).map((s) => s.trim()).filter(Boolean);
+    const passes = opts.passes === undefined ? 1 : Number(opts.passes);
+    const { dir, grade } = gradeTask(p, loadSeats(p.seats), pos[0], { refs, graders, passes, timeoutSec: seconds(opts) });
+    const judges = grade.judges.map((j) => j.id).join(' and ');
+    console.log(`Grade ${grade.id} (${grade.mode}, kit ${grade.kit}): ${grade.runs} run(s), judged by ${judges}, ${grade.passesPerJudge} pass(es) per judge${grade.oneFamily ? ', one family' : ''}${grade.gaps.length ? `, ${grade.gaps.length} gap(s) over 1 point` : ''}${grade.error ? `, FAILED: ${grade.error}` : ''}.`);
     console.log(`Scores: ${join(dir, 'scores.md')}. When you have read them blind: node envy.mjs reveal ${grade.id}`);
   },
   reveal({ pos }) {
