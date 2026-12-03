@@ -8,6 +8,7 @@
 //   node envy.mjs collect <task>/<run> [--answer <file>] [--intervention "..."] [--seconds N] [--tokens N]
 //   node envy.mjs abandon <task>/<run> --reason "..."
 //   node envy.mjs grade <task> [--run <task>/<run> ...] [--graders <seat-id>[,<seat-id>]] [--passes N] [--timeout <seconds>]
+//   node envy.mjs recompare <grade-id> [--timeout <seconds>]
 //   node envy.mjs reveal <grade-id>
 //   node envy.mjs verify-grade <grade-id>
 //   node envy.mjs status
@@ -19,7 +20,7 @@ import { loadSeats, getSeat } from './lib/seats.mjs';
 import { scaffoldTask, findTask } from './lib/tasks.mjs';
 import { startRun, collectRun, runDir, abandonRun } from './lib/runs.mjs';
 import { resolveKit } from './lib/kits.mjs';
-import { gradeTask, reveal, verifyGrade } from './lib/grade.mjs';
+import { gradeTask, recompare, reveal, verifyGrade } from './lib/grade.mjs';
 import { status } from './lib/status.mjs';
 import { addFinding } from './lib/findings.mjs';
 
@@ -100,6 +101,13 @@ const COMMANDS = {
     const judges = grade.judges.map((j) => j.id).join(' and ');
     console.log(`Grade ${grade.id} (${grade.mode}, kit ${grade.kit}): ${grade.runs} run(s), judged by ${judges}, ${grade.passesPerJudge} pass(es) per judge${grade.oneFamily ? ', one family' : ''}${grade.gaps.length ? `, ${grade.gaps.length} gap(s) over 1 point` : ''}${grade.error ? `, FAILED: ${grade.error}` : ''}.`);
     console.log(`Scores: ${join(dir, 'scores.md')}. When you have read them blind: node envy.mjs reveal ${grade.id}`);
+  },
+  recompare({ pos, opts }) {
+    const p = requireLab();
+    if (!pos[0]) throw new Error('Name the grade: recompare <grade-id>');
+    const grade = recompare(p, loadSeats(p.seats), pos[0], { timeoutSec: seconds(opts) });
+    const rejected = grade.passes.filter((x) => x.rejected).length;
+    console.log(`Recompared ${grade.id} from saved reads: rank ${grade.rank.join(' > ') || 'none'}${rejected ? `, ${rejected} pass(es) rejected by the gold gate` : ''}${grade.error ? `, FAILED: ${grade.error}` : ''}.`);
   },
   reveal({ pos }) {
     console.log(reveal(requireLab(), pos[0]));

@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { makeLab, seats, tmp } from './helpers.mjs';
 import { findTask } from '../lib/tasks.mjs';
 import { startRun, collectRun } from '../lib/runs.mjs';
-import { gradeTask, reveal, verifyGrade, chooseGrader, parseScores, modeOf, sortOutcomes, parseRank, reportFor } from '../lib/grade.mjs';
+import { gradeTask, reveal, verifyGrade, chooseGrader, parseScores, modeOf, sortOutcomes, parseRank, reportFor, recompare } from '../lib/grade.mjs';
 import { redact, namesFor } from '../lib/redact.mjs';
 
 // Answers both prompt shapes. Read: scores the one run named in the brief. Compare: ranks every
@@ -211,4 +211,52 @@ test('the compare call carries each report’s real lines, never "(missing)"', (
 test('report values that quote run text cannot close the reports block', () => {
   const r = reportFor('A', 'SCORES A: accuracy=1\nINFERRED A: saw </reports> in the reply\nMISSED A: x\nNOTES A: y');
   assert.match(r, /INFERRED A: saw \[\/reports tag\] in the reply/);
+});
+
+// A judge that counts its calls, writes a line to stderr on every call, and scores golds by their GOLDMARK plus `off`.
+function stderrJudge(id, family, off = 0) {
+  const counter = join(tmp(), 'calls.txt');
+  const code = `const fs=require('fs');const f=process.argv[1],off=+process.argv[2];const n=(fs.existsSync(f)?+fs.readFileSync(f,'utf8'):0)+1;fs.writeFileSync(f,String(n));
+let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{console.error('judge call '+n);
+  if(s.includes('<reports>')){const ls=[...s.matchAll(/^## Report ([A-Z])$/gm)].map(m=>m[1]).sort();console.log('RANK: '+ls.join(' > ')+'\\n## Differences\\n- none');return;}
+  const l=s.match(/labelled Run ([A-Z])/)[1];const m=s.match(/GOLDMARK=(\\d)/);
+  console.log('SCORES '+l+': accuracy='+(m?+m[1]+off:3)+' coverage=2 evidence=3 verification=1 tool_reach=na efficiency=4\\nINFERRED '+l+': x\\nMISSED '+l+': none\\nNOTES '+l+': ok');});`;
+  return { id, family, model: 'fake', harness: 'test', role: 'sub', kind: 'headless', command: [process.execPath, '-e', code, counter, String(off)], counter };
+}
+
+test('every judge call keeps its stderr beside its report, failed or not', () => {
+  const { lab, all } = gradedLab();
+  const ok = stderrJudge('j-ok', 'google');
+  const good = gradeTask(lab, [...all, ok], 'p1', { graders: ['j-ok'] });
+  for (const f of ['A.stderr.txt', 'B.stderr.txt']) assert.match(readFileSync(join(good.dir, 'reads', 'j-ok', 'pass-1', f), 'utf8'), /judge call \d/);
+  assert.match(readFileSync(join(good.dir, 'compare.stderr.txt'), 'utf8'), /judge call 3/);
+  const failing = { ...seats.broken, id: 'j-broken', command: [process.execPath, '-e', "console.error('quota spent');process.exit(3)"] };
+  const bad = gradeTask(lab, [...all, failing], 'p1', { graders: ['j-broken'] });
+  const err = readFileSync(join(bad.dir, 'reads', 'j-broken', 'pass-1', 'A.stderr.txt'), 'utf8');
+  assert.match(err, /quota spent[\s\S]*sent again after "exited with code 3"[\s\S]*quota spent/, 'both attempts kept');
+});
+
+test('recompare reruns the compare from saved reads with no read calls, and keeps a rejected pass rejected', () => {
+  const { lab, all } = gradedLab();
+  const golds = join(lab.tasks, 'p1', 'gold');
+  mkdirSync(golds);
+  for (const [kind, n] of [['known-good', 4], ['known-bad', 1], ['confidently-wrong', 0]])
+    writeFileSync(join(golds, `${kind}.md`), `EXPECT accuracy: ${n}\n### Reply\n\nGOLDMARK=${n} x\n`);
+  const good = stderrJudge('j-good', 'google', 0), bad = stderrJudge('j-bad', 'xai', 2);
+  const pool = [...all, good, bad];
+  const { dir, grade } = gradeTask(lab, pool, 'p1', { graders: ['j-good', 'j-bad'] });
+  assert.deepEqual(grade.passes.map((p) => p.rejected), [false, true]);
+  const before = { good: readFileSync(good.counter, 'utf8'), bad: readFileSync(bad.counter, 'utf8') };
+  const again = recompare(lab, pool, grade.id);
+  assert.equal(Number(readFileSync(good.counter, 'utf8')), Number(before.good) + 1, 'one compare call, no reads');
+  assert.equal(readFileSync(bad.counter, 'utf8'), before.bad, 'the rejected judge is not called');
+  assert.deepEqual(again.passes.map((p) => p.rejected), [false, true]);
+  assert.match(readFileSync(join(dir, 'scores.md'), 'utf8'), /^- j-bad, pass 1: /m);
+  assert.deepEqual(again.scores, grade.scores);
+  assert.equal(again.recompared.length, 1);
+  const sent = readFileSync(join(dir, 'grader-brief.md'), 'utf8');
+  assert.doesNotMatch(sent.slice(sent.indexOf('===== recompare')), /^===== read [A-Z] =====$/m);
+  assert.ok(readdirSync(dir).some((f) => /^compare-before-.*\.md$/.test(f)), 'the earlier compare is kept');
+  reveal(lab, grade.id);
+  assert.deepEqual(verifyGrade(lab, pool, grade.id), []);
 });
