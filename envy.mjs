@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // envy-eyes: run the same task on different AI seats, grade them blind, keep the results as results.
 //
-//   node envy.mjs init
+//   node envy.mjs init [--primary anthropic|google|openai|xai]
 //   node envy.mjs seats
 //   node envy.mjs new-task <name> --family build|diagnose|arbitrate --mode workspace|paste
 //   node envy.mjs start <task> --seat <seat-id> [--kit <name>] [--timeout <seconds>]
@@ -14,7 +14,7 @@
 //   node envy.mjs finding --title "..." --seen "<grade or run ids>" --difference "..." [--status Observed] [--destination undecided]
 
 import { join } from 'node:path';
-import { init, requireLab } from './lib/home.mjs';
+import { init, requireLab, readLabConfig } from './lib/home.mjs';
 import { loadSeats, getSeat } from './lib/seats.mjs';
 import { scaffoldTask, findTask } from './lib/tasks.mjs';
 import { startRun, collectRun, runDir, abandonRun } from './lib/runs.mjs';
@@ -45,9 +45,11 @@ function args(argv) {
 }
 
 const COMMANDS = {
-  init() {
-    const { paths, made } = init();
+  init({ opts }) {
+    if (opts.primary === true) throw new Error('Name the primary seat family: init --primary <family>');
+    const { paths, made } = init(undefined, { primary: opts.primary });
     console.log(`Lab ready at ${paths.root}`);
+    console.log(`Primary seat family: ${readLabConfig(paths).primary || 'not set (grading needs it: init --primary <family>)'}`);
     console.log(made.length ? `Created: ${made.join(', ')}` : 'Nothing new; existing files kept.');
   },
   seats() {

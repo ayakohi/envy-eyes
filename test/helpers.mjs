@@ -1,4 +1,4 @@
-// Shared test setup: a temp lab with one paste task, one workspace task and fake seats.
+// Shared test setup: a temp lab (primary seat family: anthropic) with one paste task, one workspace task and fake seats.
 
 import { mkdtempSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -8,7 +8,7 @@ import { init } from '../lib/home.mjs';
 export const tmp = () => mkdtempSync(join(tmpdir(), 'envy-'));
 
 export function makeLab() {
-  const { paths } = init(tmp());
+  const { paths } = init(tmp(), { primary: 'anthropic' });
   const paste = join(paths.tasks, 'p1');
   mkdirSync(join(paste, 'files'), { recursive: true });
   writeFileSync(join(paste, 'task.json'), JSON.stringify({ name: 'p1', family: 'diagnose', mode: 'paste' }));

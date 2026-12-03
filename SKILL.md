@@ -7,11 +7,12 @@ metadata:
 
 # envy-eyes
 
-The small lab is a test BEFORE the main orchestrator agent decides how to build a workflow around it. You run comparisons in this lab from Claude Code. The tool is `envy.mjs` in this folder; the lab's data lives in `~/.envy-eyes/` (or `ENVY_HOME`). Every command below runs from this folder with `node envy.mjs <command>`.
+You are the primary seat: the agent running this lab for Aya, on whatever platform you run on (Claude Code, Sol, Neon or another). The small lab is a test BEFORE the main orchestrator agent decides how to build a workflow around it. The tool is `envy.mjs` in this folder; the lab's data lives in `~/.envy-eyes/` (or `ENVY_HOME`). Every command below runs from this folder with `node envy.mjs <command>`. How to start other agents and how to run shell commands on your platform are under "On Claude Code" and "On other platforms" below.
 
 ## Words
 
-- **Seat**: one model, in one harness, in one role, listed in `~/.envy-eyes/seats.json`. `headless` seats run by command (Codex, Gemini and Grok CLIs). `manual` seats get a hand-over (Claude Code main, Claude sub-agents, Gemini in Antigravity).
+- **Primary seat**: you, the agent running the lab. You write tasks, keys and golds, so your family never judges. The lab records your family in `~/.envy-eyes/lab.json`.
+- **Seat**: one model, in one harness, in one role, listed in `~/.envy-eyes/seats.json`. `headless` seats run by command (Codex, Gemini and Grok CLIs). `manual` seats get a hand-over: an agent you start yourself, or a session Aya opens in another app.
 - **Kit**: the working method every seat in a batch carries, from `~/.envy-eyes/kits.json`: `lazy-librarian` (the default) or `bare`. The kit's text sits on top of the brief.
 - **Task**: a folder in `~/.envy-eyes/tasks/`. `paste` tasks inline their files and take a text answer. `workspace` tasks give the seat a starter folder and judge it with `check.mjs`.
 - **Run**: one seat on one task, kept in `~/.envy-eyes/runs/<task>/<run>/` with what it produced.
@@ -21,16 +22,27 @@ The small lab is a test BEFORE the main orchestrator agent decides how to build 
 
 ## The loop
 
-1. Run `node envy.mjs init` once; it is safe to run again. Run `node envy.mjs status` to see where the lab stands.
+1. Run `node envy.mjs init --primary <family>` once, with your own company's family: `anthropic` (Claude), `google` (Gemini), `openai` (GPT, Codex) or `xai` (Grok). Running it again with the same family is safe; a different family changes who may judge, so set it once per lab, to the family of the seat that writes the keys. Grading refuses to run until the primary family is set. Run `node envy.mjs status` to see where the lab stands.
 2. Pick or write a task. Write new ones with `node envy.mjs new-task <name> --family build|diagnose|arbitrate --mode workspace|paste`, then fill `task.md` and `key.md`. Keep tasks free of anything private: briefs go to Google, OpenAI and xAI. Give flagships a task hard enough to separate them: a vague spec, a stale document, a trap only a test catches.
 3. Start a run per seat, every seat on the same kit: `node envy.mjs start <task> --seat <seat-id> [--kit bare]`.
    - Headless seats run and collect themselves. Gemini and Grok are free; Codex spends Aya's $8 plan, so run it only when she asks.
-   - Claude sub-agent seats: hand the whole `brief.md` to the Agent tool as its entire prompt, with `subagent_type` `reader` for Haiku, `worker` for Sonnet, or `general-purpose` with `model: "opus"` for Opus. Save its reply untouched to a file, then run `node envy.mjs collect <task>/<run> --answer <file> --tokens <total_tokens> --seconds <duration in seconds>`, taking both numbers from the Agent result's usage line.
-   - Aya's seats (Antigravity, another Claude Code session): give her the printed hand-over word for word, then collect when she says it finished, adding each help she gave with `--intervention "..."` and the app's own time and tokens with `--seconds` and `--tokens`.
+   - Seats you start yourself as agents on your platform: follow your platform's section below, then run `node envy.mjs collect <task>/<run> --answer <file> --seconds <seconds> [--tokens <total>]` with the numbers your platform reports for that agent, leaving `--tokens` out when it reports none.
+   - Aya's seats (another app or session): give her the printed hand-over word for word, then collect when she says it finished, adding each help she gave with `--intervention "..."` and the app's own time and tokens with `--seconds` and `--tokens`.
    - A run that will never answer: `node envy.mjs abandon <task>/<run> --reason "..."`.
-4. Grade once every seat has run: `node envy.mjs grade <task> [--grader grok-cli-sub]`. The lab sorts runs by hard outcome, the grader reads each run alone, then compares the reports and ranks them. The grader always comes from a company with no run in the batch; for Opus, Sol and Neon together, that is Grok. Show Aya `scores.md` while it is still blind.
+4. Grade once every seat has run: `node envy.mjs grade <task> [--grader <seat-id>]`. The lab sorts runs by hard outcome, the grader reads each run alone, then compares the reports and ranks them. The grader always comes from a company with no run in the batch and is never your own family; the lab picks one when you name none, and refuses one that breaks either rule. Show Aya `scores.md` while it is still blind.
 5. Reveal: `node envy.mjs reveal <grade-id>`, then `node envy.mjs verify-grade <grade-id>`. Read any run the verify step flags by hand.
 6. Record each difference worth keeping: `node envy.mjs finding --title "..." --seen "<grade-id>" --difference "..."`. Write what each run did, with letters and evidence. Leave `--destination` as undecided; Aya decides what a finding becomes.
+
+## On Claude Code
+
+- Run every command with the Bash tool from this folder.
+- Claude sub-agent seats: hand the whole `brief.md` to the Agent tool as its entire prompt, with `subagent_type` `reader` for Haiku, `worker` for Sonnet, or `general-purpose` with `model: "opus"` for Opus. Save its reply untouched to a file, then collect it with `--tokens <total_tokens> --seconds <duration in seconds>`, taking both numbers from the Agent result's usage line.
+
+## On other platforms
+
+- Run every command in your platform's terminal or shell tool, from this folder.
+- An agent you start yourself counts as a seat only when `seats.json` lists it, with its family, model and harness. Add the entry first, as a `manual` seat.
+- Give that agent the whole `brief.md` as its entire prompt, with no other instructions. Save its reply untouched to a file, then collect it with the time and tokens your platform reports. When your platform reports none, leave `--tokens` out and pass the seconds you measured.
 
 ## Reporting to Aya
 

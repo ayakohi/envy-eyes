@@ -8,10 +8,12 @@ The small lab is a test BEFORE the main orchestrator agent decides how to build 
 
 Node 22 or newer. Nothing to install. Built and tested on Windows.
 
+The lab is run by **the primary seat**: whichever agent you work with, on any platform (Claude Code, Sol, Neon or another). It writes the tasks and answer keys, so its own family never judges. `SKILL.md` is its instruction sheet.
+
 ## Quick start
 
 ```
-node envy.mjs init                                         # makes ~/.envy-eyes with seats, kits and two example tasks
+node envy.mjs init --primary <family>                      # makes ~/.envy-eyes; <family> is the company of the agent running the lab
 node envy.mjs seats                                        # who can sit the test
 node envy.mjs start diagnose-stale-total --seat grok-cli-sub
 node envy.mjs start diagnose-stale-total --seat gemini-cli-sub
@@ -33,6 +35,18 @@ node envy.mjs status
 | **Grade** | Outside-in, in three passes. **Sort**: the lab orders runs by hard outcome (check, then time). **Read**: a grader from a company with no run in the batch reads each run alone against the answer key, scores it 0–4 (accuracy, coverage, evidence, verification, tool reach, efficiency) and infers what it noticed and missed. **Compare**: the grader gets only the reports and ranks the runs. |
 | **Mode** | What a grade compares, from who competes: `senior-junior` (eg. Opus vs Sonnet, Neon vs Hydrogen), `cross-company` (eg. Opus vs Sol vs Neon), `mixed`, `repeat`. |
 | **Finding** | One observed difference, with its evidence and a status: Observed, Repeated, Validated, Rejected or Unresolved. |
+
+## The primary seat
+
+`init --primary <family>` records the family of the agent running the lab in `~/.envy-eyes/lab.json`. Grading refuses to run until it is set, and never lets that family judge: it refuses it as `--grader` and skips it when choosing, because the primary seat wrote the key.
+
+## On Claude Code
+
+Claude sub-agents sit as manual seats: the primary seat hands each one the whole `brief.md` through the Agent tool and collects its reply. `SKILL.md` has the exact steps.
+
+## On other platforms
+
+Any agent the primary seat can start sits as a manual seat once `seats.json` lists it: give it the whole `brief.md`, save its reply, collect it with the time and tokens the platform reports.
 
 ## Seats
 
