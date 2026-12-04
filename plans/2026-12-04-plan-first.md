@@ -58,6 +58,7 @@ Done when:
 - Step 1 builder defaults: footprint paths are shown relative to the run's workspace (".") with the home folder as "~", so no private path or run id reaches a grader; each target is cut to 160 characters; a tool call repeated with the same id counts once.
 
 ## LATER
+- Re-map variant (Aya, 2026-12-04): one map before acting plus ONE re-map halfway, to see how a seat updates its beliefs (drops wrong areas, adds new ones). Only after Stage 2 shows the first map is worth having; one change at a time.
 - Lesson cards (principle + real good example + real labelled bad example) and the transfer test (cheap seat without vs with the guide, on a different fossil); bad examples stay in the lab, guides carry positive examples only.
 - Footprints for headless and manual seats.
 - Search efficiency (tool calls before the first decisive file, with a DECISIVE FILES line in keys) and discovery yield.
