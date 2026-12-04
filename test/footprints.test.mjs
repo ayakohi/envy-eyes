@@ -92,6 +92,10 @@ test('map_first is true when the first call writes MAP.md, false when a Read com
   assert.equal(mapFirst([{ name: 'Write', file: './PLAN.md' }]), false);
   assert.equal(mapFirst([{ name: 'Edit', file: './MAP.md' }]), false, 'only a Write counts');
   assert.equal(mapFirst([{ name: 'Write', file: './notes/map.md' }]), true, 'any folder, any case');
+  assert.equal(mapFirst([{ name: 'Read', file: './BRIEF.md' }, { name: 'Write', file: './MAP.md' }]), true, 'reading the brief first is receiving the task');
+  assert.equal(mapFirst([{ name: 'Read', file: './BRIEF.md' }, { name: 'Read', file: './cart.js' }, { name: 'Write', file: './MAP.md' }]), false);
+  assert.equal(mapFirst([{ name: 'Read', file: './BRIEF.md' }]), false, 'a brief read alone is not a map');
+  assert.equal(mapFirst([{ name: 'Read', file: 'C:\\w\\BRIEF.md' }, { name: 'Write', file: 'C:\\w\\MAP.md' }]), true, 'Windows separators too');
 });
 
 test('a run collected without footprints has no map_first and no footprints.md', () => {
@@ -109,6 +113,20 @@ test('collecting again rebuilds footprints from the saved transcript', () => {
   const run = collectRun(lab, dir);
   assert.equal(run.map_first, true);
   assert.match(readFileSync(join(dir, 'footprints.md'), 'utf8'), /^1\. Write \.\/MAP\.md$/m);
+});
+
+test('a run that quotes its own absolute paths reaches the grader with them tidied', () => {
+  const lab = makeLab();
+  const { dir } = startRun(lab, findTask(lab.tasks, 'w1'), seats.manual);
+  const ws = join(dir, 'workspace');
+  writeFileSync(join(ws, 'DIAGNOSIS.md'), `The bug is in ${join(ws, 'hello.txt')}.\n`);
+  collectRun(lab, dir);
+  const judge = { id: 'j', family: 'google', model: 'fake', harness: 'test', role: 'sub', kind: 'headless',
+    command: [process.execPath, '-e', "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const m=s.match(/labelled Run ([A-Z])/);console.log(m?'SCORES '+m[1]+': accuracy=1':'RANK: A')})"] };
+  const { dir: g } = gradeTask(lab, [seats.manual, judge], 'w1', { graders: ['j'] });
+  const pack = readFileSync(join(g, 'pack.md'), 'utf8');
+  assert.match(pack, /The bug is in \.[\\/]hello\.txt\./);
+  assert.ok(!pack.includes(ws) && !pack.includes(homedir()), 'no workspace path or home folder');
 });
 
 test('the grader sees the footprints beside the run', () => {

@@ -138,7 +138,7 @@ test('map.md keeps the map exactly as written; the grader sees its paths tidied,
 test('the read prompt says when the map came after other tool calls', () => {
   const task = findTask(makeLab().tasks, 'w1');
   const map = { paste: false, areas: [{ n: 1, confidence: 'low', paths: ['a.js'], visitedAt: null }], visited: 0, notVisited: 1, emergent: [] };
-  assert.match(readBrief(task, 'A', '## Run A\n', { map, map_first: true }), /written as its first tool call, before any other/);
+  assert.match(readBrief(task, 'A', '## Run A\n', { map, map_first: true }), /written before any tool call other than reading the brief/);
   assert.match(readBrief(task, 'A', '## Run A\n', { map, map_first: false }), /written after some of its other tool calls/);
 });
 
