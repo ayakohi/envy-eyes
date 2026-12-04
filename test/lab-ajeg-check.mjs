@@ -2,32 +2,16 @@
 // both tasks load, each has three golds of the three kinds, and both share one key.md and one starter tree, byte for byte.
 // Run: node test/lab-ajeg-check.mjs   (exit 0 only when every check holds)
 
-import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
-import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { paths } from '../lib/home.mjs';
 import { findTask } from '../lib/tasks.mjs';
 import { loadGolds, GOLD_KINDS } from '../lib/gold.mjs';
+import { treeHash } from './helpers.mjs';
 
 const TASKS = ['diagnose-ajeg-slow-laps', 'diagnose-ajeg-from-root'];
 const LEVELS = ['the line', 'the function', 'the file', 'the runtime it runs inside', 'the question asked'];
 const problems = [];
 const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) problems.push(what); };
-
-// One hash over every file under a folder: its path relative to the folder, then its bytes, in sorted order.
-function treeHash(root) {
-  const files = [];
-  const walk = (dir) => {
-    for (const name of readdirSync(dir)) {
-      const p = join(dir, name);
-      if (statSync(p).isDirectory()) walk(p); else files.push(p);
-    }
-  };
-  walk(root);
-  const h = createHash('sha256');
-  for (const f of files.map((p) => relative(root, p).split('\\').join('/')).sort()) h.update(`${f}\0`).update(readFileSync(join(root, f))).update('\0');
-  return { hash: h.digest('hex'), count: files.length };
-}
 
 const loaded = {};
 for (const name of TASKS) {

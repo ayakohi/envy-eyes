@@ -1,11 +1,29 @@
 // Shared test setup: a temp lab (primary seat family: anthropic) with one paste task, one workspace task and fake seats.
 
-import { mkdtempSync, writeFileSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
+import { createHash } from 'node:crypto';
 import { init } from '../lib/home.mjs';
 
 export const tmp = () => mkdtempSync(join(tmpdir(), 'envy-'));
+
+// One hash over every file under a folder: its path relative to the folder, then its bytes, in sorted order.
+// skip: relative paths left out, eg. ['task.json'].
+export function treeHash(root, skip = []) {
+  const files = [];
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      const p = join(dir, name);
+      if (statSync(p).isDirectory()) walk(p); else files.push(p);
+    }
+  };
+  walk(root);
+  const h = createHash('sha256');
+  const rels = files.map((p) => relative(root, p).split('\\').join('/')).filter((f) => !skip.includes(f)).sort();
+  for (const f of rels) h.update(`${f}\0`).update(readFileSync(join(root, f))).update('\0');
+  return { hash: h.digest('hex'), count: rels.length };
+}
 
 export function makeLab() {
   const { paths } = init(tmp(), { primary: 'anthropic' });
