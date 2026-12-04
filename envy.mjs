@@ -5,7 +5,7 @@
 //   node envy.mjs seats
 //   node envy.mjs new-task <name> --family build|diagnose|arbitrate --mode workspace|paste
 //   node envy.mjs start <task> --seat <seat-id> [--kit <name>] [--timeout <seconds>]
-//   node envy.mjs collect <task>/<run> [--answer <file>] [--intervention "..."] [--seconds N] [--tokens N]
+//   node envy.mjs collect <task>/<run> [--answer <file>] [--footprints <agent-transcript.jsonl>] [--intervention "..."] [--seconds N] [--tokens N]
 //   node envy.mjs abandon <task>/<run> --reason "..."
 //   node envy.mjs grade <task> [--run <task>/<run> ...] [--graders <seat-id>[,<seat-id>]] [--passes N] [--timeout <seconds>]
 //   node envy.mjs recompare <grade-id> [--timeout <seconds>]
@@ -80,8 +80,10 @@ const COMMANDS = {
     if (!pos[0]) throw new Error('Name the run: collect <task>/<run>');
     const dir = runDir(p.runs, pos[0]);
     const interventions = opts.intervention === undefined ? [] : [].concat(opts.intervention).map(String);
-    const run = collectRun(p, dir, { answerFrom: opts.answer, interventions, seconds: opts.seconds, tokens: opts.tokens });
+    if (opts.footprints === true || Array.isArray(opts.footprints)) throw new Error('Give --footprints one transcript file');
+    const run = collectRun(p, dir, { answerFrom: opts.answer, interventions, seconds: opts.seconds, tokens: opts.tokens, footprints: opts.footprints });
     console.log(`Collected ${pos[0]}${run.check ? `: check ${run.check}` : ''}, ${run.seconds}s, ${run.interventions.length} intervention(s).`);
+    if (run.footprints) console.log(`Footprints: ${run.footprints.calls} tool call(s), ${run.footprints.malformed} malformed line(s) skipped, map first: ${run.map_first ? 'yes' : 'no'}.`);
   },
   abandon({ pos, opts }) {
     const p = requireLab();
