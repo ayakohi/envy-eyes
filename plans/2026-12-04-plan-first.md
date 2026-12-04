@@ -58,6 +58,9 @@ Done when:
 - Step 1 builder defaults: footprint paths are shown relative to the run's workspace (".") with the home folder as "~", so no private path or run id reaches a grader; each target is cut to 160 characters; a tool call repeated with the same id counts once.
 
 ## LATER
+- Gate and map capture miss shell spellings (Stage 2, map-first Opus): it ran `ls -la && cat BRIEF.md` in one Bash and wrote the map with `cat > MAP.md <<EOF`, so map_first read no and no map.md was kept. Recognise a Bash that only lists names and cats BRIEF.md, and a Bash heredoc into MAP.md.
+- Codex flagged "leak: cites CHANGELOG.md, which this folder does not contain" on a gold, but the starter has CHANGELOG.md: judges see no file list. Give judges the starter's file list, or drop that leak rule's "not in this folder" clause.
+- Premises with confidence (Aya, 2026-12-04): before the map, the seat rates its reading of the problem itself (e.g. "the slowdown comes from review rounds: high", "nothing changed on 22 Nov: low"), and the judge marks each premise tested, questioned or swallowed. Its own variant, after the map.
 - Re-map variant (Aya, 2026-12-04): one map before acting plus ONE re-map halfway, to see how a seat updates its beliefs (drops wrong areas, adds new ones). Only after Stage 2 shows the first map is worth having; one change at a time.
 - Lesson cards (principle + real good example + real labelled bad example) and the transfer test (cheap seat without vs with the guide, on a different fossil); bad examples stay in the lab, guides carry positive examples only.
 - Footprints for headless and manual seats.
