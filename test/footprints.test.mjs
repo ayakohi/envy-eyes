@@ -98,6 +98,19 @@ test('map_first is true when the first call writes MAP.md, false when a Read com
   assert.equal(mapFirst([{ name: 'Read', file: 'C:\\w\\BRIEF.md' }, { name: 'Write', file: 'C:\\w\\MAP.md' }]), true, 'Windows separators too');
 });
 
+test('map_first allows loading a skill, reading the brief and listing file names before the map, and nothing that opens a file', () => {
+  const write = { name: 'Write', file: './MAP.md' };
+  const bash = (target) => ({ name: 'Bash', target });
+  // The Stage 1 pilot's own order.
+  assert.equal(mapFirst([{ name: 'Skill', target: 'lazy-librarian' }, { name: 'Read', file: './BRIEF.md' }, { name: 'Glob', target: '**/* in .' }, write]), true);
+  for (const listing of ['ls -la', 'find . -name "*.js" 2>/dev/null', 'cd src && ls', 'Get-ChildItem -Recurse'])
+    assert.equal(mapFirst([bash(listing), write]), true, listing);
+  assert.equal(mapFirst([{ name: 'Skill', target: 'lazy-librarian' }, { name: 'Read', file: './src/cart.js' }, write]), false, 'a Read of another file');
+  assert.equal(mapFirst([{ name: 'Grep', target: 'subtotal in .' }, write]), false, 'a Grep');
+  for (const opener of ['cat src/cart.js', 'head -n 20 cart.js', 'ls && cat cart.js', 'find . -exec cat {} ;', 'find . -delete', 'find . -name x -ok rm {} ;', 'ls > names.txt', `ls ${'x'.repeat(200)}…`])
+    assert.equal(mapFirst([bash(opener), write]), false, opener);
+});
+
 test('a run collected without footprints has no map_first and no footprints.md', () => {
   const lab = makeLab();
   const { dir } = startRun(lab, findTask(lab.tasks, 'w1'), seats.manual);

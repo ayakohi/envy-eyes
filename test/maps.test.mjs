@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { makeLab, seats, tmp } from './helpers.mjs';
 import { findTask } from '../lib/tasks.mjs';
 import { startRun, collectRun } from '../lib/runs.mjs';
-import { gradeTask, readBrief } from '../lib/grade.mjs';
+import { gradeTask, readBrief, recompare } from '../lib/grade.mjs';
 import { parseMap } from '../lib/maps.mjs';
 
 // The map as first written: three areas, one path each. A later rewrite of MAP.md must never replace it.
@@ -138,7 +138,7 @@ test('map.md keeps the map exactly as written; the grader sees its paths tidied,
 test('the read prompt says when the map came after other tool calls', () => {
   const task = findTask(makeLab().tasks, 'w1');
   const map = { paste: false, areas: [{ n: 1, confidence: 'low', paths: ['a.js'], visitedAt: null }], visited: 0, notVisited: 1, emergent: [] };
-  assert.match(readBrief(task, 'A', '## Run A\n', { map, map_first: true }), /written before any tool call other than reading the brief/);
+  assert.match(readBrief(task, 'A', '## Run A\n', { map, map_first: true }), /written before it opened or searched any file/);
   assert.match(readBrief(task, 'A', '## Run A\n', { map, map_first: false }), /written after some of its other tool calls/);
 });
 
@@ -148,6 +148,19 @@ test('a paste run with a map reads n/a (paste task) for every visit box in score
   const { dir } = gradeTask(lab, [seats.manual, judge], 'p1', { graders: ['j'] });
   assert.match(readFileSync(join(dir, 'scores.md'), 'utf8'),
     /^- A: map first: yes · visited n\/a \(paste task\) · not visited n\/a \(paste task\) · emergent n\/a \(paste task\) · unexplored 1$/m);
+});
+
+test('recompare takes map_first and the boxes from the runs as they stand now', () => {
+  const lab = makeLab();
+  const { dir: runDir } = collectWith(lab, 'w1', {});
+  const { dir } = gradeTask(lab, [seats.manual, judge], 'w1', { graders: ['j'] });
+  const file = join(runDir, 'run.json');
+  writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), map_first: false }));
+  const grade = recompare(lab, [seats.manual, judge], dir.split(/[\\/]/).pop());
+  assert.equal(grade.maps.A.map_first, false);
+  const scores = readFileSync(join(dir, 'scores.md'), 'utf8');
+  assert.match(scores, /^- A: map first: no · visited 1/m);
+  assert.match(scores, /^Map first: yes when MAP\.md was written before any call that opened a file or searched its contents/m);
 });
 
 test('MAP, EMERGENT and UNEXPLORED labels in run text are defused', () => {
